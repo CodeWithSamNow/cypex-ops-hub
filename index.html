@@ -177,6 +177,17 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 .mfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0}
 .mfoot .add{padding:9px 16px}
 .okmsg{display:block;font-size:14px;color:var(--green);font-weight:600;margin-bottom:8px}
+.qpick{display:grid;gap:8px;padding:12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+.qpick input[type=search]{width:100%}
+.qlist{max-height:300px;overflow-y:auto;display:grid;border-top:1px solid var(--rule)}
+.qopt{display:grid;grid-template-columns:2.8em minmax(0,1fr) auto;gap:8px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:9px 4px;font:15px/1.4 Inter;color:var(--ink);cursor:pointer}
+.qopt:hover{background:var(--bg)}
+.qopt .hn{font-weight:600}
+.qopt .qtab{display:block;font-size:13px;color:var(--mute)}
+.qlinked{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:10px 12px;border:1px solid var(--rule);border-radius:8px}
+.qlinked .qtx{flex:1 1 18em}
+.qgrp{font:600 13px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 2px}
+.qsearch{flex:1 1 14em;font-size:15px;padding:7px 10px}
 .sharetxt{width:100%;font:15px/1.55 Inter;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px;resize:vertical}
 .hd{padding-bottom:0}
 .nav{display:flex;gap:2px;margin-top:clamp(18px,2.6vw,30px);overflow-x:auto;scrollbar-width:none}
@@ -249,7 +260,7 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 
 <section class="band view" data-view="questions" hidden><div class="wrap narrow">
   <h2>Open questions <span class="info" tabindex="0" role="note" aria-label="What we still need to find out. Click a status to change it or record the answer. Answers reach the Handbook when you ask Claude to apply them." data-tip="What we still need to find out. Click a status to change it or record the answer. Answers reach the Handbook when you ask Claude to apply them.">i</span></h2>
-  <div class="tools"><button class="chip" id="fOpen" aria-pressed="true">Unanswered</button><button class="chip" id="fAllQ" aria-pressed="false">All</button><select id="fPr" aria-label="Filter by when it is needed" style="font-size:14px;padding:6px 8px"><option value="">Any timing</option><option value="0">Week 1</option><option value="1">First month</option><option value="2">Later</option></select></div>
+  <div class="tools"><button class="chip" id="fOpen" aria-pressed="true">Unanswered</button><button class="chip" id="fAllQ" aria-pressed="false">All</button><select id="fPr" aria-label="Filter by when it is needed" style="font-size:14px;padding:6px 8px"><option value="">Any timing</option><option value="0">Week 1</option><option value="1">First month</option><option value="2">Later</option></select><input type="search" id="qFind" class="qsearch" placeholder="Search" aria-label="Search questions"></div>
     <div id="qs"></div>
 </div></section>
 
@@ -311,9 +322,11 @@ function drawMatrix(){
 function drawQs(){
   const box=$("qs");box.textContent="";
   const fp=$("fPr").value;
-  const list=st.qs.filter(q=>(showAll||q.s!==2)&&(fp===""||q.p===Number(fp))).sort((a,b)=>(a.p-b.p)||(a.n-b.n));
-  if(!list.length){box.appendChild(el("div","empty",st.qs.length?"Nothing unanswered here. Switch to All or change the timing filter.":"No questions saved yet."));return}
-  list.forEach(q=>{
+  const qf=$("qFind").value.trim().toLowerCase();
+  const list=st.qs.filter(q=>(showAll||q.s!==2)&&(fp===""||q.p===Number(fp))&&(!qf||(q.t+" "+q.tab+" q"+q.n).toLowerCase().includes(qf))).sort((a,b)=>(a.p-b.p)||(a.n-b.n));
+  if(!list.length){box.appendChild(el("div","empty",st.qs.length?"No questions match. Switch to All or clear the filters.":"No questions saved yet."));return}
+  let gp=-1;
+  list.forEach(q=>{if(q.p!==gp){gp=q.p;box.appendChild(el("div","qgrp",PR[gp]+" · "+list.filter(x=>x.p===gp).length))}
     const r=el("div","q"+(q.s===2?" done":""));
     r.appendChild(el("div","n",q.n));
     const t=el("div");t.appendChild(el("span","t",q.t));const tb=el("span","tab",q.tab);
@@ -415,7 +428,7 @@ function drawMeetings(){
     const b=el("button","mi"+(m.id===selM?" on":""));b.type="button";
     b.appendChild(el("b",null,m.title||m.with||"Untitled"));
     const s=el("span","md",(m.date?fmtD(m.date):"No date")+" · ");s.appendChild(el("span","ms m"+m.status,MS[m.status]));if(m.type==="review")s.appendChild(document.createTextNode(" · Review"));
-    b.appendChild(s);b.onclick=()=>{selM=m.id;lastCopy=null;openItem=null;editM=null;drawMeetings()};list.appendChild(b);
+    b.appendChild(s);b.onclick=()=>{selM=m.id;lastCopy=null;openItem=null;editM=null;pickFor=null;drawMeetings()};list.appendChild(b);
   });
   if(!ms.length)list.appendChild(el("div","empty","No meetings yet."));
   const m=ms.find(x=>x.id===selM);
@@ -448,7 +461,7 @@ function meetDetail(m){
     e.appendChild(dl);w.appendChild(e);
   }
   const tabs=el("div","mtabs");tabs.setAttribute("role","tablist");
-  [["agenda","Agenda"],["notes","Notes and actions"],["share","Shared copy"]].forEach(([k,n])=>{const b=el("button",null,n);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",mTab===k);b.onclick=()=>{mTab=k;openItem=null;drawMeetings()};tabs.appendChild(b)});
+  [["agenda","Agenda"],["notes","Notes and actions"],["share","Shared copy"]].forEach(([k,n])=>{const b=el("button",null,n);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",mTab===k);b.onclick=()=>{mTab=k;openItem=null;pickFor=null;drawMeetings()};tabs.appendChild(b)});
   w.appendChild(tabs);
   const body=el("div","mbody");
   if(mTab==="share")body.appendChild(shareView(m,items));
@@ -456,11 +469,13 @@ function meetDetail(m){
     if(!items.length)body.appendChild(el("div","empty","No agenda items yet."));
     items.forEach((it,ix)=>body.appendChild(itemRow(it,ix+1,mTab)));
     if(mTab==="agenda"&&canWrite){
-      const ni=el("div","newi"),nt=el("input");nt.placeholder="New agenda item";nt.maxLength=300;nt.setAttribute("aria-label","New agenda item");
-      const nb=el("button","add","Add item");nb.type="button";
+      const ni=el("div","newi"),nt=el("input");nt.placeholder="Agenda title";nt.maxLength=300;nt.setAttribute("aria-label","Agenda title");
+      const nb=el("button","add","Add agenda title");nb.type="button";
       const addI=()=>{const v=nt.value.trim();if(!v)return;nt.value="";write(db.collection("agenda").add({mid:m.id,n:(items.length?Math.max(...items.map(i=>i.n)):0)+1,title:v,share:true,prep:"",notes:"",decision:"",qid:"",done:false}))};
       nb.onclick=addI;nt.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addI()}};
       ni.appendChild(nt);ni.appendChild(nb);body.appendChild(ni);
+      if(pickFor==="new:"+m.id)body.appendChild(qPicker(items.map(i=>i.qid).filter(Boolean),q=>{write(db.collection("agenda").add({mid:m.id,n:(items.length?Math.max(...items.map(i=>i.n)):0)+1,title:q.t,share:true,prep:"",notes:"",decision:"",qid:q.id,done:false}))},()=>{pickFor=null;drawMeetings()}));
+      else{const fq=el("button","ghost","Add from questions");fq.type="button";fq.style.marginTop="8px";fq.onclick=()=>{pickFor="new:"+m.id;drawMeetings()};body.appendChild(fq)}
     }
     if(mTab==="notes"){
       const left=items.filter(i=>!i.done&&!i.carried).length;
@@ -482,6 +497,19 @@ function shareView(m,items){
   const t=el("textarea","sharetxt");t.value=text;t.readOnly=true;t.setAttribute("aria-label","Shared agenda text");t.rows=Math.min(18,text.split("\n").length+1);v.appendChild(t);
   return v;
 }
+function qPicker(exclude,onPick,onClose){
+  const w=el("div","qpick"),top=el("div","tools"),sr=el("input");sr.type="search";sr.placeholder="Search questions";sr.setAttribute("aria-label","Search questions");sr.className="qsearch";
+  let pf="0",inc=false;const list=el("div","qlist");
+  const chips=[["0","Week 1"],["1","First month"],["2","Later"],["","All"]].map(([v,n])=>{const c=el("button","chip",n);c.type="button";c.onclick=()=>{pf=v;draw()};return [v,c]});
+  const draw=()=>{chips.forEach(([v,c])=>c.setAttribute("aria-pressed",pf===v));list.textContent="";const f=sr.value.trim().toLowerCase();
+    const l=st.qs.filter(q=>!exclude.includes(q.id)&&(f?(q.t+" "+q.tab+" q"+q.n).toLowerCase().includes(f):(pf===""||q.p===Number(pf)))).sort((a,b)=>(a.s===2)-(b.s===2)||a.n-b.n);
+    if(!l.length)list.appendChild(el("div","empty","No matching questions."));
+    l.forEach(q=>{const b=el("button","qopt");b.type="button";b.appendChild(el("span","hn","Q"+q.n));const t=el("span");t.appendChild(el("span",null,q.t));t.appendChild(el("span","qtab",q.tab+" · "+PR[q.p]));b.appendChild(t);b.appendChild(el("span","hm"+(q.s===2?"":q.s===1?" a":" c"),QST[q.s]));b.onclick=()=>onPick(q);list.appendChild(b)})};
+  sr.oninput=draw;top.appendChild(sr);chips.forEach(([,c])=>top.appendChild(c));
+  const cx=el("button","ghost","Close");cx.type="button";cx.onclick=onClose;top.appendChild(cx);
+  w.appendChild(top);w.appendChild(list);draw();return w;
+}
+let pickFor=null;
 function bdg(t,c){return el("span","bdg"+(c?" "+c:""),t)}
 function itemRow(it,num,mode){
   const open=openItem===it.id,ref=db&&db.doc("agenda/"+it.id);
@@ -493,16 +521,20 @@ function itemRow(it,num,mode){
   if(mode==="agenda"){bd.appendChild(it.share?bdg("Shared","g"):bdg("Internal"));if(lq)bd.appendChild(bdg("Q"+lq.n+" "+QST[lq.s],lq.s===2?"g":lq.s===1?"a":"c"));if(it.carried)bd.appendChild(bdg("Carried","a"));else if(it.from)bd.appendChild(bdg("From last meeting","a"))}
   else{if(it.done)bd.appendChild(bdg("Resolved","g"));if(it.decision)bd.appendChild(bdg("Decision"));if(acts.length)bd.appendChild(bdg(acts.length+" action"+(acts.length>1?"s":"")));if(!it.done&&!it.notes&&!it.decision)bd.appendChild(bdg("No notes yet"))}
   hd.appendChild(bd);hd.appendChild(el("span","chev",open?"−":"+"));
-  hd.onclick=()=>{openItem=open?null:it.id;drawMeetings()};r.appendChild(hd);
+  hd.onclick=()=>{openItem=open?null:it.id;if(pickFor&&!pickFor.startsWith("new:"))pickFor=null;drawMeetings()};r.appendChild(hd);
   if(!open)return r;
   const p=el("div","irp");
   if(mode==="agenda"){
     p.appendChild(lab("Item, as the other person will read it",inp("text",it.title,"Agenda item",v=>ref.update({title:v}))));
-    const ql=el("div","qline"),qs=el("select","aiq");qs.setAttribute("aria-label","Linked question");qs.disabled=!canWrite;
-    const o0=el("option",null,"No linked question");o0.value="";qs.appendChild(o0);
-    st.qs.forEach(q=>{const o=el("option",null,"Q"+q.n+" · "+(q.t.length>80?q.t.slice(0,79)+"…":q.t));o.value=q.id;qs.appendChild(o)});
-    qs.value=it.qid||"";qs.onchange=()=>write(ref.update({qid:qs.value}));ql.appendChild(qs);
-    if(lq){const ga=el("button","ghost",lq.s===2?"See answer":"Record answer");ga.type="button";ga.onclick=()=>goQuestion(lq.id);ql.appendChild(ga)}
+    const ql=el("div");
+    if(pickFor===it.id&&canWrite)ql.appendChild(qPicker(it.qid?[it.qid]:[],q=>{pickFor=null;write(ref.update({qid:q.id}))},()=>{pickFor=null;drawMeetings()}));
+    else if(lq){const c=el("div","qlinked");c.appendChild(el("span","hn","Q"+lq.n));c.appendChild(el("span","qtx",lq.t));c.appendChild(el("span","hm"+(lq.s===2?"":lq.s===1?" a":" c"),QST[lq.s]));
+      const ga=el("button","linkbtn",lq.s===2?"See answer":"Record answer");ga.type="button";ga.style.color="var(--green)";ga.onclick=()=>goQuestion(lq.id);c.appendChild(ga);
+      if(canWrite){const ch=el("button","linkbtn","Change");ch.type="button";ch.onclick=()=>{pickFor=it.id;drawMeetings()};c.appendChild(ch);
+        const un=el("button","linkbtn danger","Unlink");un.type="button";un.onclick=()=>write(ref.update({qid:""}));c.appendChild(un)}
+      ql.appendChild(c)}
+    else if(canWrite){const lb=el("button","ghost","Link a question");lb.type="button";lb.onclick=()=>{pickFor=it.id;drawMeetings()};ql.appendChild(lb)}
+    else ql.appendChild(el("span","md","None"));
     p.appendChild(lab("Linked question",ql));
     const pr=lab("Prep, internal only",tarea(it.prep,"What we want, the options we will offer",v=>ref.update({prep:v})));pr.classList.add("prep");p.appendChild(pr);
     const opts=el("div","irops");opts.appendChild(chk("Include in shared agenda",it.share,v=>ref.update({share:v})));
@@ -585,7 +617,7 @@ function write(p){Promise.resolve(p).catch(e=>{$("status").textContent="That cha
 
 $("tDept").innerHTML=TDEPTS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("");
 $("fDept").innerHTML='<option value="">All departments</option>'+TDEPTS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("");
-$("fPr").onchange=drawQs;$("fDept").onchange=drawTasks;$("fUrg").onchange=drawTasks;
+$("fPr").onchange=drawQs;$("qFind").oninput=drawQs;$("fDept").onchange=drawTasks;$("fUrg").onchange=drawTasks;
 $("fOpen").onclick=()=>{showAll=false;$("fOpen").setAttribute("aria-pressed","true");$("fAllQ").setAttribute("aria-pressed","false");drawQs()};
 $("fAllQ").onclick=()=>{showAll=true;$("fAllQ").setAttribute("aria-pressed","true");$("fOpen").setAttribute("aria-pressed","false");drawQs()};
 $("tf").addEventListener("submit",e=>{
