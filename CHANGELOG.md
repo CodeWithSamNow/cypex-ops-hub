@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-04
+- Notes page: raw notes per meeting or conversation (title, department, free text with autosave, To file / Filed). "+ Notes" on each Today task opens a note linked to it. Filing into Handbook, questions, tasks and ideas is done by Claude on request.
 - Today page: tasks due today grouped (Sit down with people, Collect, Close the day, Other) with ticks, progress bar, overdue rolled in, quick add. Overview Tasks card replaced by a Today card. Tasks gain optional `g` (group).
 - Ideas page: park improvements by department (status idea/planned/in progress/done, note, edit inline, Make task). Added HR and admin as a department option.
 - Meetings: "Add agenda title" button; question dropdown replaced by a searchable picker (timing chips, status shown) for linking a question and for "Add from questions". Questions page: grouped by timing with counts, search box.

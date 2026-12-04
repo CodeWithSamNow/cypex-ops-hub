@@ -12,6 +12,7 @@ Content lives in the Cypex Operations Handbook (Claude Doc): https://claude.ai/a
 - `meetings`: `{title, with, date, status (0 planned/1 held), type meeting|review, prev?}`.
 - `agenda`: `{mid, n, title (shared wording), share, prep (internal), notes, decision, qid, done, carried, from}`.
 - `tasks.g` (optional): meet | collect | close, the group on the Today page.
+- `notes`: `{title, dept, text, tid (task id, optional), filed, at}`. Routine "file notes": read notes where filed is false, sort each fact into the Handbook (tagged [Confirmed], source = note), questions (answers or new ones), tasks and ideas, flag conflicts, then set filed=true.
 - `ideas`: `{t, dept (adds hr = HR and admin), note, s 0 idea/1 planned/2 in progress/3 done, at, task}`. "Make task" creates a task with `idea` set and stores its id in `task`.
 
 ## Routines

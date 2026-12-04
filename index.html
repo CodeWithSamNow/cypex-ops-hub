@@ -190,6 +190,11 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 .qsearch{flex:1 1 14em;font-size:15px;padding:7px 10px}
 .tdprog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin:-4px 0 8px}
 .tdprog .track{height:10px}
+#nf{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto}
+.note-ta{font:16px/1.55 Inter;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px;min-height:260px;resize:vertical;width:100%}
+.irp .note-ta{min-height:260px;font-size:16px}
+.nsave{font-size:13px;color:var(--mute)}
+.tnote{background:none;border:0;color:var(--green);font:600 13px Inter;cursor:pointer;padding:4px 0;white-space:nowrap}
 #tdf{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;margin-top:22px}
 #if{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
 .idea{border-bottom:1px solid var(--rule)}
@@ -239,7 +244,7 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 .track{height:8px;border-radius:4px;background:var(--panel);overflow:hidden;display:flex}
 .track i{display:block;height:100%}
 .dbar .pct{font-size:14px}
-@media(max-width:600px){#tdf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tdf #tdText{grid-column:1/-1}#if{grid-template-columns:minmax(0,1fr) auto}#if #iNote{grid-column:1/-1;grid-row:3}.idh{grid-template-columns:minmax(0,1fr) auto auto}.idh .ist{grid-column:1;grid-row:2;justify-self:start}}
+@media(max-width:600px){#nf{grid-template-columns:minmax(0,1fr) auto}#nf #nTitle{grid-column:1/-1}#tdf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tdf #tdText{grid-column:1/-1}#if{grid-template-columns:minmax(0,1fr) auto}#if #iNote{grid-column:1/-1;grid-row:3}.idh{grid-template-columns:minmax(0,1fr) auto auto}.idh .ist{grid-column:1;grid-row:2;justify-self:start}}
 @media(max-width:820px){.home{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.irh{grid-template-columns:1.6em minmax(0,1fr) 1.2em}.irb{grid-column:2/3;grid-row:2;justify-content:flex-start}.chev{grid-column:3;grid-row:1}.irp{padding-left:6px}}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.mt{grid-template-columns:minmax(0,1fr)}.mlist{grid-template-columns:repeat(auto-fill,minmax(12em,1fr))}}
@@ -293,6 +298,13 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
     <div class="flt">Show <select id="fDept" aria-label="Filter by department"></select><select id="fUrg" aria-label="Filter by urgency"><option value="">Any urgency</option><option value="0">Urgent</option><option value="1">High</option><option value="2">Normal</option></select></div>
   <h3>Targets</h3><div id="targets"></div>
   <h3>Tasks</h3><div id="tasks"></div>
+</div></section>
+
+<section class="band view" data-view="notes" hidden><div class="wrap narrow">
+  <h2>Notes <span class="info" tabindex="0" role="note" aria-label="Raw notes from meetings and conversations. Write freely; ask Claude to file notes and each one is sorted into the Handbook, questions, tasks and ideas, then marked Filed." data-tip="Raw notes from meetings and conversations. Write freely; ask Claude to file notes and each one is sorted into the Handbook, questions, tasks and ideas, then marked Filed.">i</span></h2>
+  <form id="nf"><input id="nTitle" placeholder="New note, for example Sit-down with sales" required maxlength="200" aria-label="Note title"><select id="nDept" aria-label="Department"></select><button class="add" type="submit">New note</button></form>
+  <div class="flt">Show <select id="fNS" aria-label="Filter notes"><option value="0">To file</option><option value="">All</option><option value="1">Filed</option></select></div>
+  <div id="notes"></div>
 </div></section>
 
 <section class="band view" data-view="ideas" hidden><div class="wrap narrow">
@@ -635,7 +647,7 @@ function drawHome(){
     tr.appendChild(g);tr.appendChild(dr);r.appendChild(tr);r.appendChild(el("span","pct",Math.round((2*c+d)/(SECS.length*2)*100)+"%"));c4.appendChild(r)});
   h.appendChild(c4);
 }
-const VIEWS=[["overview","Overview"],["today","Today"],["readiness","Readiness"],["questions","Questions"],["tasks","Tasks"],["ideas","Ideas"],["meetings","Meetings"]];
+const VIEWS=[["overview","Overview"],["today","Today"],["readiness","Readiness"],["questions","Questions"],["tasks","Tasks"],["notes","Notes"],["ideas","Ideas"],["meetings","Meetings"]];
 function show(v){if(!VIEWS.some(x=>x[0]===v))v="overview";document.querySelectorAll(".view").forEach(sec=>sec.hidden=sec.dataset.view!==v);$("nav").querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
 function go(v){try{if(location.hash!=="#"+v)location.hash=v}catch(e){}show(v)}
 VIEWS.forEach(([k,n])=>{const b=el("button",null,n);b.type="button";b.dataset.v=k;b.onclick=()=>go(k);$("nav").appendChild(b)});
@@ -680,7 +692,8 @@ function todayList(){const d=today(),ts=st.tasks.filter(t=>t.kind==="task");retu
 function todayRow(t){const r=el("div","task"+(t.done?" done":""));
   const c=el("input");c.type="checkbox";c.checked=!!t.done;c.disabled=!canWrite;c.setAttribute("aria-label","Done: "+t.t);c.onchange=()=>write(db.doc("tasks/"+t.id).update({done:c.checked}));r.appendChild(c);
   const w=el("div");w.appendChild(el("span","tt",t.t));const tg=el("span","tags");if(t.u<2){tg.appendChild(el("span","u"+t.u,URG[t.u]));tg.appendChild(document.createTextNode(" · "))}tg.appendChild(document.createTextNode(dname(t.dept)));w.appendChild(tg);r.appendChild(w);
-  const late=t.due<today();r.appendChild(el("span","due"+(late?" late":""),late?"Overdue · "+fmt(t.due):""));r.appendChild(el("span"));return r}
+  const late=t.due<today();r.appendChild(el("span","due"+(late?" late":""),late?"Overdue · "+fmt(t.due):""));
+  const nn=st.notes.find(n=>n.tid===t.id),nb=el("button","tnote",nn?(nn.text?"Notes ✓":"Notes"):"+ Notes");nb.type="button";nb.disabled=!canWrite&&!nn;nb.onclick=()=>noteFor(t);r.appendChild(nb);return r}
 function drawToday(){
   const box=$("today");box.textContent="";const td=todayList(),dn=td.due.filter(t=>t.done).length;
   $("tdTitle").textContent="Today, "+fmtD(today()).replace(/ \d{4}$/,"");
@@ -694,7 +707,41 @@ $("tdGrp").innerHTML=GRPS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).joi
 $("tdDept").innerHTML=TDEPTS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("");
 $("tdf").addEventListener("submit",e=>{e.preventDefault();if(!db||!canWrite)return;const t=$("tdText").value.trim();if(!t)return;
   write(db.collection("tasks").add({t,kind:"task",dept:$("tdDept").value,u:2,due:today(),done:false,at:Date.now(),g:$("tdGrp").value}));$("tdText").value=""});
-function render(){drawHome();drawToday();drawIdeas();drawMatrix();drawQs();drawTasks();drawFigs();drawMeetings()}
+st.notes=[];let openNote=null,pendingN=false;const nTimers={};
+const editingNotes=()=>{const a=document.activeElement;return !!a&&$("notes").contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="SELECT"||a.tagName==="INPUT")};
+async function noteFor(t){let n=st.notes.find(x=>x.tid===t.id);
+  if(!n){if(!db||!canWrite)return;try{const r=await db.collection("notes").add({title:t.t,dept:t.dept,text:"",tid:t.id,filed:false,at:Date.now()});openNote=r.id}catch(e){write(Promise.reject(e));return}}
+  else openNote=n.id;
+  $("fNS").value="";go("notes");drawNotes();setTimeout(()=>{const ta=$("notes").querySelector(".note-ta");if(ta)ta.focus()},50)}
+function drawNotes(){
+  if(editingNotes()){pendingN=true;return}pendingN=false;
+  const box=$("notes");box.textContent="";const f=$("fNS").value;
+  const l=st.notes.filter(n=>f===""||(f==="1")===n.filed||n.id===openNote).sort((a,b)=>b.at-a.at);
+  if(!l.length){box.appendChild(el("div","empty",st.notes.length?"Nothing to file.":"No notes yet."));return}
+  l.forEach(n=>{const ref=db&&db.doc("notes/"+n.id),open=openNote===n.id;
+    const r=el("div","ir"+(open?" open":""));const hd=el("button","irh");hd.type="button";hd.setAttribute("aria-expanded",open);hd.style.gridTemplateColumns="minmax(0,1fr) auto 1.5em";
+    const tl=el("span");tl.appendChild(el("span","irt",n.title||"Untitled"));tl.appendChild(el("span","tags",dname(n.dept)+" · "+new Date(n.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})+(n.text?" · "+n.text.split(/\s+/).filter(Boolean).length+" words":"")));hd.appendChild(tl);
+    const bd=el("span","irb");bd.appendChild(n.filed?bdg("Filed","g"):bdg("To file","a"));hd.appendChild(bd);hd.appendChild(el("span","chev",open?"−":"+"));
+    hd.onclick=()=>{openNote=open?null:n.id;drawNotes()};r.appendChild(hd);
+    if(open){const p=el("div","irp");p.style.paddingLeft="6px";
+      const ti=el("input");ti.value=n.title;ti.maxLength=200;ti.disabled=!canWrite;ti.setAttribute("aria-label","Title");ti.onchange=()=>{const v=ti.value.trim();if(v)write(ref.update({title:v}))};
+      const ds=deptSel();ds.value=n.dept;ds.disabled=!canWrite;ds.onchange=()=>write(ref.update({dept:ds.value}));
+      const row=el("div","mrow");row.style.marginTop="0";const a=lab("Title",ti);a.style.flex="2 1 16em";row.appendChild(a);const b=lab("Department",ds);b.style.flex="1 1 10em";row.appendChild(b);p.appendChild(row);
+      const ta=el("textarea","note-ta");ta.value=n.text;ta.maxLength=20000;ta.disabled=!canWrite;ta.placeholder="Write everything as you heard it. Names, numbers, complaints, ideas.";ta.setAttribute("aria-label","Note");
+      const sv=el("span","nsave","");const save=()=>{clearTimeout(nTimers[n.id]);if(ta.value!==n.text){n.text=ta.value;sv.textContent="Saving…";Promise.resolve(ref.update({text:ta.value,filed:false})).then(()=>sv.textContent="Saved").catch(e=>{sv.textContent="";write(Promise.reject(e))})}};
+      ta.oninput=()=>{sv.textContent="";clearTimeout(nTimers[n.id]);nTimers[n.id]=setTimeout(save,1200)};ta.onblur=save;p.appendChild(ta);
+      const ops=el("div","irops");ops.appendChild(sv);
+      const tk=n.tid&&st.tasks.find(x=>x.id===n.tid);if(tk){const tb=el("button","linkbtn","From task: "+tk.t);tb.type="button";tb.style.color="var(--green)";tb.onclick=()=>go("today");ops.appendChild(tb)}
+      const x=el("button","linkbtn danger",delArm==="n"+n.id?"Confirm delete":"Delete note");x.type="button";x.disabled=!canWrite;
+      x.onclick=()=>{if(delArm!=="n"+n.id){delArm="n"+n.id;drawNotes();setTimeout(()=>{if(delArm==="n"+n.id){delArm=null;drawNotes()}},4000);return}delArm=null;openNote=null;write(ref.delete())};ops.appendChild(x);p.appendChild(ops);
+      r.appendChild(p)}
+    box.appendChild(r)});
+}
+$("notes").addEventListener("focusout",()=>setTimeout(()=>{if(pendingN&&!editingNotes())drawNotes()},0));
+$("nDept").innerHTML=TDEPTS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("");$("fNS").onchange=drawNotes;
+$("nf").addEventListener("submit",async e=>{e.preventDefault();if(!db||!canWrite)return;const t=$("nTitle").value.trim();if(!t)return;$("nTitle").value="";
+  try{const r=await db.collection("notes").add({title:t,dept:$("nDept").value,text:"",tid:"",filed:false,at:Date.now()});openNote=r.id;$("fNS").value="0";drawNotes();setTimeout(()=>{const ta=$("notes").querySelector(".note-ta");if(ta)ta.focus()},50)}catch(er){write(Promise.reject(er))}});
+function render(){drawHome();drawNotes();drawToday();drawIdeas();drawMatrix();drawQs();drawTasks();drawFigs();drawMeetings()}
 function setSec(id,v){st.sec[id]=v;render();write(db.doc("sections/"+id).set({s:v}))}
 function write(p){Promise.resolve(p).catch(e=>{$("status").textContent="That change was not saved"+(e&&e.code?" ("+e.code+")":"")+". You may only have view access.";})}
 
@@ -721,6 +768,7 @@ const timer=setTimeout(()=>{if(!db)$("status").textContent="Saved progress could
   db.collection("sections").onSnapshot(s=>{clearTimeout(timer);st.sec={};s.docs.forEach(d=>{const v=Number((d.data()||{}).s);st.sec[d.id]=v>=0&&v<=2?v:0});$("status").textContent=canWrite?"":"View only.";render()},fail);
   db.collection("questions").onSnapshot(s=>{st.qs=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);const p=Number(x.p);return{id:d.id,n:Number(x.n)||0,t:String(x.t||""),tab:String(x.tab||""),s:v>=0&&v<=2?v:0,p:p>=0&&p<=2?p:1,a:String(x.a||""),by:String(x.by||""),applied:!!x.applied}}).sort((a,b)=>a.n-b.n);render()},fail);
   db.collection("tasks").onSnapshot(s=>{st.tasks=s.docs.map(d=>{const x=d.data()||{};const u=Number(x.u);return{id:d.id,t:String(x.t||""),kind:x.kind==="target"?"target":"task",dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",u:u>=0&&u<=2?u:2,due:/^\d{4}-\d{2}-\d{2}$/.test(String(x.due||""))?String(x.due):"",done:!!x.done,mid:String(x.mid||""),iid:String(x.iid||""),g:["meet","collect","close"].includes(x.g)?x.g:"",at:Number(x.at)||0}});render()},fail);
+  db.collection("notes").onSnapshot(s=>{st.notes=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",text:String(x.text||""),tid:String(x.tid||""),filed:!!x.filed,at:Number(x.at)||0}});render()},fail);
   db.collection("ideas").onSnapshot(s=>{st.ideas=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||"")}});render()},fail);
   const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))?String(v):"";
   db.collection("meetings").onSnapshot(s=>{st.meets=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),with:String(x.with||""),date:okDate(x.date),status:x.status===1?1:0,type:x.type==="review"?"review":"meeting"}});render()},fail);
