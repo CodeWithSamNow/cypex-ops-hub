@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-04
+- Ideas page: park improvements by department (status idea/planned/in progress/done, note, edit inline, Make task). Added HR and admin as a department option.
 - Meetings: "Add agenda title" button; question dropdown replaced by a searchable picker (timing chips, status shown) for linking a question and for "Add from questions". Questions page: grouped by timing with counts, search box.
 - Split the hub into pages with a top nav: Overview (headline figures, next meeting, week 1 questions, open tasks and next target, readiness bars, Handbook links), Readiness, Questions, Tasks, Meetings. Links between pages (question to meeting, task to meeting) switch page. Tooltips no longer cause sideways scroll on phones.
 - Meetings redesign: compact header with Edit details, three tabs (Agenda, Notes and actions, Shared copy), items fold open one at a time with status badges, carry forward moved to the Notes tab footer.
