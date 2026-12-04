@@ -30,9 +30,8 @@ h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Inter Tight",Inter,sans-serif;letter-sp
 h2{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 16px;display:flex;align-items:center;gap:8px}
 .info{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--mute);color:var(--mute);font:600 12px/1 Inter;cursor:help;flex:none}
 .info:hover,.info:focus{color:var(--ink);border-color:var(--ink);outline:none}
-.info::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:-8px;width:max-content;max-width:min(280px,70vw);background:var(--ink);color:var(--bg);font:400 14px/1.45 Inter;letter-spacing:0;padding:8px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:5;white-space:normal}
-.info:hover::after,.info:focus::after{opacity:1}
-@media(prefers-reduced-motion:reduce){.info::after{transition:none}}
+.info::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:-8px;width:max-content;max-width:min(280px,70vw);background:var(--ink);color:var(--bg);font:400 14px/1.45 Inter;letter-spacing:0;padding:8px 10px;border-radius:6px;display:none;pointer-events:none;z-index:5;white-space:normal}
+.info:hover::after,.info:focus::after{display:block}
 .lead{color:var(--mute);margin:0 0 18px;font-size:15px}
 .mx{display:grid;grid-template-columns:minmax(10em,1.5fr) repeat(7,minmax(0,1fr)) 4.5em;gap:6px;align-items:center}
 .mx .ch{font-size:13px;color:var(--mute);text-align:center;line-height:1.2}
@@ -179,6 +178,42 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 .mfoot .add{padding:9px 16px}
 .okmsg{display:block;font-size:14px;color:var(--green);font-weight:600;margin-bottom:8px}
 .sharetxt{width:100%;font:15px/1.55 Inter;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px;resize:vertical}
+.hd{padding-bottom:0}
+.nav{display:flex;gap:2px;margin-top:clamp(18px,2.6vw,30px);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{font:600 15px Inter;color:rgba(255,255,255,.72);background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;cursor:pointer;white-space:nowrap;flex:none}
+.nav button:hover{color:#fff}
+.nav button[aria-current=page]{color:#fff;border-bottom-color:var(--lime)}
+.nav button:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+.gut{padding-inline:max(5vw,16px)}
+.note:empty{display:none}
+.view[hidden]{display:none}
+.narrow{max-width:920px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));border-top:2px solid var(--ink);margin-bottom:clamp(28px,4vw,44px)}
+.kpi{padding:16px 16px 2px 0}
+.kpi b{display:block;font:700 clamp(30px,3.6vw,42px)/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.warn b{color:var(--coral)}
+.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:clamp(32px,4.5vw,52px)}
+.card{border:1px solid var(--rule);border-radius:10px;padding:18px 20px 12px;display:flex;flex-direction:column;gap:8px}
+.cardh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:2px}
+.cardh h3{margin:0;font:700 18px/1.3 "Inter Tight",Inter,sans-serif;color:var(--ink)}
+.more{background:none;border:0;color:var(--green);font:600 14px Inter;cursor:pointer;padding:4px 0;white-space:nowrap}
+.more:hover{text-decoration:underline}
+.big{font:700 20px/1.25 "Inter Tight",Inter,sans-serif}
+.hrow{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border:0;border-top:1px solid var(--rule);background:none;text-align:left;font:15px/1.4 Inter;color:var(--ink);width:100%;cursor:pointer}
+.hrow.non{grid-template-columns:minmax(0,1fr) auto}
+.hrow:hover .ht{text-decoration:underline}
+.ht{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hn{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.hm{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hm.c{color:var(--coral);font-weight:600}
+.hm.a{color:var(--amber);font-weight:600}
+.dbar{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--rule)}
+.track{height:8px;border-radius:4px;background:var(--panel);overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.dbar .pct{font-size:14px}
+@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.irh{grid-template-columns:1.6em minmax(0,1fr) 1.2em}.irb{grid-column:2/3;grid-row:2;justify-content:flex-start}.chev{grid-column:3;grid-row:1}.irp{padding-left:6px}}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.mt{grid-template-columns:minmax(0,1fr)}.mlist{grid-template-columns:repeat(auto-fill,minmax(12em,1fr))}}
 @media(max-width:600px){.aig{grid-template-columns:minmax(0,1fr)}.aiform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.aiform .w{grid-column:1/-1}}
@@ -187,40 +222,46 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 
 <header class="band hd"><div class="wrap">
   <div class="top">
-    <div><h1>Cypex Ops Hub</h1></div>
+    <h1>Cypex Ops Hub</h1>
     <a class="doclink" href="https://claude.ai/artifact/1SFK4Sj7QA2BJf2p8NoKHg">Operations Handbook</a>
   </div>
-  <div class="figs">
-    <div class="fig"><b id="fAll">0%</b><span>documentation complete</span></div>
-    <div class="fig"><b id="fConf">0 / 42</b><span>sections confirmed</span></div>
-    <div class="fig warn"><b id="fQ">15</b><span id="fQs">open questions</span></div>
-    <div class="fig"><b id="fT">0 / 0</b><span>tasks done</span></div>
-  </div>
+  <nav class="nav" id="nav" aria-label="Hub sections"></nav>
 </div></header>
+<div class="gut"><div class="wrap"><p class="note" id="status"></p></div></div>
 
-<section class="band"><div class="wrap">
+<section class="band view" data-view="overview"><div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><b id="fAll">0%</b><span>documentation complete</span></div>
+    <div class="kpi"><b id="fConf">0 / 42</b><span>sections confirmed</span></div>
+    <div class="kpi warn"><b id="fQ">0</b><span id="fQs">open questions</span></div>
+    <div class="kpi"><b id="fT">0 / 0</b><span>tasks done</span></div>
+  </div>
+  <div class="home" id="home"></div>
+  <h2>Handbook <span class="info" tabindex="0" role="note" aria-label="Each card opens that section of the Operations Handbook." data-tip="Each card opens that section of the Operations Handbook.">i</span></h2>
+  <div class="links" id="links"></div>
+</div></section>
+
+<section class="band view" data-view="readiness" hidden><div class="wrap">
   <h2>Department readiness <span class="info" tabindex="0" role="note" aria-label="One row per department tab, one cell per template section. Click a cell to move it from empty to drafted to confirmed." data-tip="One row per department tab, one cell per template section. Click a cell to move it from empty to drafted to confirmed.">i</span></h2>
   <div class="mx" id="mx"></div>
   <div class="legend"><span><i></i>Empty</span><span><i style="background:var(--draft);border-color:transparent"></i>Drafted, not verified</span><span><i style="background:var(--green);border-color:transparent"></i>Confirmed on the ground</span></div>
-  <p class="note" id="status"></p>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap cols">
-  <div class="panel">
-    <h2>Open questions <span class="info" tabindex="0" role="note" aria-label="What we still need to find out. Click a status to change it or record the answer. Answers reach the Handbook when you ask Claude to apply them." data-tip="What we still need to find out. Click a status to change it or record the answer. Answers reach the Handbook when you ask Claude to apply them.">i</span></h2>
-    <div class="tools"><button class="chip" id="fOpen" aria-pressed="true">Unanswered</button><button class="chip" id="fAllQ" aria-pressed="false">All</button><select id="fPr" aria-label="Filter by when it is needed" style="font-size:14px;padding:6px 8px"><option value="">Any timing</option><option value="0">Week 1</option><option value="1">First month</option><option value="2">Later</option></select></div>
+<section class="band view" data-view="questions" hidden><div class="wrap narrow">
+  <h2>Open questions <span class="info" tabindex="0" role="note" aria-label="What we still need to find out. Click a status to change it or record the answer. Answers reach the Handbook when you ask Claude to apply them." data-tip="What we still need to find out. Click a status to change it or record the answer. Answers reach the Handbook when you ask Claude to apply them.">i</span></h2>
+  <div class="tools"><button class="chip" id="fOpen" aria-pressed="true">Unanswered</button><button class="chip" id="fAllQ" aria-pressed="false">All</button><select id="fPr" aria-label="Filter by when it is needed" style="font-size:14px;padding:6px 8px"><option value="">Any timing</option><option value="0">Week 1</option><option value="1">First month</option><option value="2">Later</option></select></div>
     <div id="qs"></div>
-  </div>
-  <div class="panel">
-    <h2>Targets and tasks <span class="info" tabindex="0" role="note" aria-label="Targets are the dated outcomes. Tasks are the next concrete steps." data-tip="Targets are the dated outcomes. Tasks are the next concrete steps.">i</span></h2>
-    <form id="tf"><input class="ti" id="tText" placeholder="New task or target" required maxlength="200" aria-label="Task or target"><select id="tKind" aria-label="Kind"><option value="task">Task</option><option value="target">Target</option></select><select id="tDept" aria-label="Department"></select><select id="tUrg" aria-label="Urgency"><option value="0">Urgent</option><option value="1">High</option><option value="2" selected>Normal</option></select><input type="date" id="tDue" aria-label="Due date"><button class="add" type="submit">Add</button></form>
-    <div class="flt">Show <select id="fDept" aria-label="Filter by department"></select><select id="fUrg" aria-label="Filter by urgency"><option value="">Any urgency</option><option value="0">Urgent</option><option value="1">High</option><option value="2">Normal</option></select></div>
-    <h3>Targets</h3><div id="targets"></div>
-    <h3>Tasks</h3><div id="tasks"></div>
-  </div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band view" data-view="tasks" hidden><div class="wrap narrow">
+  <h2>Targets and tasks <span class="info" tabindex="0" role="note" aria-label="Targets are the dated outcomes. Tasks are the next concrete steps." data-tip="Targets are the dated outcomes. Tasks are the next concrete steps.">i</span></h2>
+  <form id="tf"><input class="ti" id="tText" placeholder="New task or target" required maxlength="200" aria-label="Task or target"><select id="tKind" aria-label="Kind"><option value="task">Task</option><option value="target">Target</option></select><select id="tDept" aria-label="Department"></select><select id="tUrg" aria-label="Urgency"><option value="0">Urgent</option><option value="1">High</option><option value="2" selected>Normal</option></select><input type="date" id="tDue" aria-label="Due date"><button class="add" type="submit">Add</button></form>
+    <div class="flt">Show <select id="fDept" aria-label="Filter by department"></select><select id="fUrg" aria-label="Filter by urgency"><option value="">Any urgency</option><option value="0">Urgent</option><option value="1">High</option><option value="2">Normal</option></select></div>
+  <h3>Targets</h3><div id="targets"></div>
+  <h3>Tasks</h3><div id="tasks"></div>
+</div></section>
+
+<section class="band view" data-view="meetings" hidden><div class="wrap">
   <h2>Meetings <span class="info" tabindex="0" role="note" aria-label="Agenda, internal prep, notes, decisions and actions per meeting. Only items marked Shared go into the copied agenda; prep stays internal. Actions become tasks. Carry forward moves unresolved items to the next meeting with the same person." data-tip="Agenda, internal prep, notes, decisions and actions per meeting. Only items marked Shared go into the copied agenda; prep stays internal. Actions become tasks. Carry forward moves unresolved items to the next meeting with the same person.">i</span></h2>
   <div class="mt" id="mtg">
     <div><div class="mlist" id="mList"></div>
@@ -228,11 +269,6 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
     </div>
     <div id="mDet"></div>
   </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Go to <span class="info" tabindex="0" role="note" aria-label="Each card opens that section of the Operations Handbook." data-tip="Each card opens that section of the Operations Handbook.">i</span></h2>
-  <div class="links" id="links"></div>
 </div></section>
 
 <script>
@@ -315,8 +351,8 @@ function qPanel(q){
     ar.appendChild(ms);ar.appendChild(ab);p.appendChild(el("span","lbl","Ask it in a meeting"));p.appendChild(ar)}
   return p;
 }
-function goMeeting(id){selM=id;lastCopy=null;drawMeetings();$("mtg").scrollIntoView({behavior:"smooth",block:"start"})}
-function goQuestion(id){const q=st.qs.find(x=>x.id===id);if(!q)return;openQ=id;if(q.s===2&&!showAll){showAll=true;$("fAllQ").setAttribute("aria-pressed","true");$("fOpen").setAttribute("aria-pressed","false")}$("fPr").value="";drawQs();$("qs").scrollIntoView({behavior:"smooth",block:"start"})}
+function goMeeting(id){selM=id;lastCopy=null;openItem=null;editM=null;go("meetings");drawMeetings()}
+function goQuestion(id){const q=st.qs.find(x=>x.id===id);if(!q)return;openQ=id;if(q.s===2&&!showAll){showAll=true;$("fAllQ").setAttribute("aria-pressed","true");$("fOpen").setAttribute("aria-pressed","false")}$("fPr").value="";go("questions");drawQs();const o=$("qs").querySelector('[aria-expanded="true"]');if(o)o.closest(".q").scrollIntoView({block:"center"})}
 function taskRow(t){
   const r=el("div","task"+(t.done?" done":""));
   const c=el("input");c.type="checkbox";c.checked=!!t.done;c.disabled=!canWrite;c.setAttribute("aria-label","Done: "+t.t);
@@ -504,7 +540,46 @@ $("mtg").addEventListener("focusout",()=>setTimeout(()=>{if(pendingM&&!isEditing
 $("nAdd").onclick=()=>{if(!db||!canWrite)return;const w=$("nWith").value.trim();if(!w)return;
   db.collection("meetings").add({title:"Meeting with "+w,with:w,date:$("nDate").value||today(),status:0,type:"meeting",at:Date.now()}).then(r=>{selM=r.id;drawMeetings()}).catch(e=>write(Promise.reject(e)));
   $("nWith").value="";$("nDate").value=""};
-function render(){drawMatrix();drawQs();drawTasks();drawFigs();drawMeetings()}
+function card(title,v,label){const c=el("div","card"),h=el("div","cardh");h.appendChild(el("h3",null,title));const m=el("button","more",label);m.type="button";m.onclick=()=>go(v);h.appendChild(m);c.appendChild(h);return c}
+function hrow(n,t,meta,cls,fn){const b=el("button","hrow"+(n==null?" non":""));b.type="button";if(n!=null)b.appendChild(el("span","hn",n));b.appendChild(el("span","ht",t));b.appendChild(el("span","hm"+(cls?" "+cls:""),meta));b.title=t;b.onclick=fn;return b}
+function drawHome(){
+  const h=$("home");h.textContent="";
+  const nm=st.meets.filter(m=>m.status===0).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"))[0];
+  const c1=card("Next meeting","meetings","All meetings");
+  if(nm){const its=st.items.filter(i=>i.mid===nm.id).sort((a,b)=>a.n-b.n);
+    c1.appendChild(el("div","big",nm.title||"Meeting"));
+    c1.appendChild(el("div","md",[nm.with,nm.date?fmtD(nm.date):"No date",its.length+" agenda item"+(its.length===1?"":"s")].filter(Boolean).join(" · ")));
+    const bx=el("div");its.slice(0,4).forEach((it,i)=>bx.appendChild(hrow(i+1,it.title,it.share?"":"Internal","",()=>goMeeting(nm.id))));
+    if(its.length>4)bx.appendChild(hrow(null,"+"+(its.length-4)+" more","","",()=>goMeeting(nm.id)));c1.appendChild(bx);
+  }else c1.appendChild(el("div","empty","No meeting planned."));
+  h.appendChild(c1);
+  const wq=st.qs.filter(q=>q.p===0&&q.s!==2).sort((a,b)=>a.n-b.n);
+  const c2=card("Week 1 questions","questions","All questions");
+  if(!wq.length)c2.appendChild(el("div","empty",st.qs.length?"All week 1 questions are answered.":"No questions saved yet."));
+  wq.slice(0,6).forEach(q=>c2.appendChild(hrow("Q"+q.n,q.t,QST[q.s],q.s===1?"a":"c",()=>goQuestion(q.id))));
+  if(wq.length>6)c2.appendChild(hrow(null,"+"+(wq.length-6)+" more","","",()=>go("questions")));
+  h.appendChild(c2);
+  const c3=card("Tasks","tasks","All tasks and targets");
+  const ot=st.tasks.filter(t=>t.kind==="task"&&!t.done).sort((a,b)=>(a.u-b.u)||((a.due||"9999").localeCompare(b.due||"9999")));
+  if(!ot.length)c3.appendChild(el("div","empty","No open tasks."));
+  ot.slice(0,5).forEach(t=>{const late=t.due&&t.due<today();c3.appendChild(hrow(null,t.t,t.due?(late?"Overdue · ":"")+fmt(t.due):(t.u<2?URG[t.u]:dname(t.dept)),late||t.u===0?"c":t.u===1?"a":"",()=>go("tasks")))});
+  const tg=st.tasks.filter(t=>t.kind==="target"&&!t.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"))[0];
+  if(tg)c3.appendChild(hrow(null,"Next target: "+tg.t,tg.due?fmt(tg.due):"","",()=>go("tasks")));
+  h.appendChild(c3);
+  const c4=card("Department readiness","readiness","Readiness board");
+  DEPTS.forEach(([k,n])=>{const v=SECS.map((s,i)=>st.sec[k+"__"+i]||0),c=v.filter(x=>x===2).length,d=v.filter(x=>x===1).length;
+    const r=el("div","dbar");r.appendChild(el("span",null,n));const tr=el("span","track");
+    const g=el("i");g.style.width=(c/SECS.length*100)+"%";g.style.background="var(--green)";const dr=el("i");dr.style.width=(d/SECS.length*100)+"%";dr.style.background="var(--draft)";
+    tr.appendChild(g);tr.appendChild(dr);r.appendChild(tr);r.appendChild(el("span","pct",Math.round((2*c+d)/(SECS.length*2)*100)+"%"));c4.appendChild(r)});
+  h.appendChild(c4);
+}
+const VIEWS=[["overview","Overview"],["readiness","Readiness"],["questions","Questions"],["tasks","Tasks"],["meetings","Meetings"]];
+function show(v){if(!VIEWS.some(x=>x[0]===v))v="overview";document.querySelectorAll(".view").forEach(sec=>sec.hidden=sec.dataset.view!==v);$("nav").querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
+function go(v){try{if(location.hash!=="#"+v)location.hash=v}catch(e){}show(v)}
+VIEWS.forEach(([k,n])=>{const b=el("button",null,n);b.type="button";b.dataset.v=k;b.onclick=()=>go(k);$("nav").appendChild(b)});
+window.addEventListener("hashchange",()=>show((location.hash||"").slice(1)));
+show((location.hash||"").slice(1));
+function render(){drawHome();drawMatrix();drawQs();drawTasks();drawFigs();drawMeetings()}
 function setSec(id,v){st.sec[id]=v;render();write(db.doc("sections/"+id).set({s:v}))}
 function write(p){Promise.resolve(p).catch(e=>{$("status").textContent="That change was not saved"+(e&&e.code?" ("+e.code+")":"")+". You may only have view access.";})}
 

@@ -1,5 +1,6 @@
 # Changelog
 
 ## 2026-12-04
+- Split the hub into pages with a top nav: Overview (headline figures, next meeting, week 1 questions, open tasks and next target, readiness bars, Handbook links), Readiness, Questions, Tasks, Meetings. Links between pages (question to meeting, task to meeting) switch page. Tooltips no longer cause sideways scroll on phones.
 - Meetings redesign: compact header with Edit details, three tabs (Agenda, Notes and actions, Shared copy), items fold open one at a time with status badges, carry forward moved to the Notes tab footer.
 - Moved into this repo. State at move: department readiness grid, open questions (status, timing, answers, apply-answers flag), targets and tasks (department, urgency, due), meetings (agenda, internal prep, shareable copy, notes, decisions, actions to tasks, carry forward skipping weekends), question-to-meeting links, links into the Handbook.
