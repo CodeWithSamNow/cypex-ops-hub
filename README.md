@@ -1,0 +1,17 @@
+# Cypex Ops Hub: source
+
+Published page: https://claude.ai/artifact/K6ddL9gRBZRc49PoYKkULq (claude.ai Artifact, capabilities: db, user)
+Content lives in the Cypex Operations Handbook (Claude Doc): https://claude.ai/artifact/1SFK4Sj7QA2BJf2p8NoKHg
+
+`index.html` is the whole page: HTML, CSS and one script. Publishing wraps it in a document skeleton.
+
+## Data (artifact db, collections)
+- `sections`: id `<dept>__<0-6>`, `{s}` 0 empty, 1 drafted, 2 confirmed. Depts: sales, projects, operations, logistics, factory, aftersales.
+- `questions`: q01..q25 `{n, t, tab, s (0 open/1 asked/2 answered), p (0 week 1/1 first month/2 later), a, by, at, applied}`.
+- `tasks`: `{t, kind task|target, dept, u (0 urgent/1 high/2 normal), due YYYY-MM-DD, done, at, mid?, iid?}`.
+- `meetings`: `{title, with, date, status (0 planned/1 held), type meeting|review, prev?}`.
+- `agenda`: `{mid, n, title (shared wording), share, prep (internal), notes, decision, qid, done, carried, from}`.
+
+## Routines
+- "Apply answers": questions with `a` set and `applied` false get written into the Handbook, then `applied` = true.
+- Carry forward: new meeting +7 days (weekends move to Monday) holding unresolved items.
