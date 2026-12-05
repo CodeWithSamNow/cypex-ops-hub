@@ -14,6 +14,7 @@ Content lives in the Cypex Operations Handbook (Claude Doc): https://claude.ai/a
 - `tasks.g` (optional): meet | collect | close, the group on the Today page.
 - `notes`: `{title, dept, text, tid (task id, optional), filed, at}`. Routine "file notes": read notes where filed is false, sort each fact into the Handbook (tagged [Confirmed], source = note), questions (answers or new ones), tasks and ideas, flag conflicts, then set filed=true.
 - `ideas`: `{t, dept (adds hr = HR and admin), note, s 0 idea/1 planned/2 in progress/3 done, at, task}`. "Make task" creates a task with `idea` set and stores its id in `task`.
+- `actions`: `{t, dept, note, s 0 to check/1 planned/2 in progress/3 done, at, task}`. Department actions (problems and fixes), shown on the Departments page. Same shape as ideas; "Make task" sets `action` on the task. Ideas are improvement initiatives; anything that needs fixing in a department is an action.
 
 ## Routines
 - "Apply answers": questions with `a` set and `applied` false get written into the Handbook, then `applied` = true.

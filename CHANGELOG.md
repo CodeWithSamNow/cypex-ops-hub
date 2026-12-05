@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05
+- Departments page: open actions per department (problems seen and fixes to make), with department chips and counts, status To check / Planned / In progress / Done, Make task, and Move to Ideas. Ideas get Move to Departments. Ideas and actions share one list component.
+
 ## 2026-12-04
 - Notes page: raw notes per meeting or conversation (title, department, free text with autosave, To file / Filed). "+ Notes" on each Today task opens a note linked to it. Filing into Handbook, questions, tasks and ideas is done by Claude on request.
 - Today page: tasks due today grouped (Sit down with people, Collect, Close the day, Other) with ticks, progress bar, overdue rolled in, quick add. Overview Tasks card replaced by a Today card. Tasks gain optional `g` (group).
