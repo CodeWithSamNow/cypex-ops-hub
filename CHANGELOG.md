@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-05
+- Tasks page: each task shows Open notes (or + Notes) to open its linked note, same as the Today page.
 - Departments page: open actions per department (problems seen and fixes to make), with department chips and counts, status To check / Planned / In progress / Done, Make task, and Move to Ideas. Ideas get Move to Departments. Ideas and actions share one list component.
 
 ## 2026-12-04

@@ -429,6 +429,7 @@ function taskRow(t){
   tg.appendChild(document.createTextNode(dname(t.dept)));
   const mm=t.mid&&st.meets.find(x=>x.id===t.mid);
   if(mm){tg.appendChild(document.createTextNode(" · "));const ml=el("button","pr","From "+(mm.title||"meeting")+(mm.date?", "+fmt(mm.date):""));ml.type="button";ml.style.marginLeft="0";ml.onclick=()=>goMeeting(mm.id);tg.appendChild(ml)}
+  if(t.kind==="task"){const nn=st.notes.find(n=>n.tid===t.id);if(nn||(canWrite&&!t.done)){tg.appendChild(document.createTextNode(" · "));const nb=el("button","tnote",nn?(nn.text?"Open notes ✓":"Open notes"):"+ Notes");nb.type="button";nb.style.padding="0";nb.onclick=()=>noteFor(t);tg.appendChild(nb)}}
   w.appendChild(tg);r.appendChild(w);
   const late=t.due&&!t.done&&t.due<today();
   r.appendChild(el("span","due"+(late?" late":""),t.due?(late?"Overdue · ":"")+fmt(t.due):""));
