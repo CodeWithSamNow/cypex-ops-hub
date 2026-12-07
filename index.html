@@ -200,6 +200,8 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .chips .chip{flex:none}
 .chip .n{opacity:.6;margin-left:6px}
+.pri{display:inline-block;font:600 11px Inter;text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:1px 6px;margin-right:8px;vertical-align:2px;border:1px solid currentColor}
+.pri.p0{color:var(--coral)}.pri.p1{color:var(--amber)}.pri.p2{color:var(--mute)}
 .idea{border-bottom:1px solid var(--rule)}
 .idh{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:10px 0}
 .idt{background:none;border:0;padding:0;text-align:left;font:15px/1.4 Inter;color:var(--ink);cursor:pointer}
@@ -314,7 +316,7 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
   <h2>Departments <span class="info" tabindex="0" role="note" aria-label="Open actions per department: problems seen and fixes to make. Pick a department, click an action to edit it, click its status to move it on, and make it a task when work starts." data-tip="Open actions per department: problems seen and fixes to make. Pick a department, click an action to edit it, click its status to move it on, and make it a task when work starts.">i</span></h2>
   <div class="chips" id="aChips" role="group" aria-label="Department"></div>
   <form id="af"><input class="ti" id="aText" placeholder="New action" required maxlength="200" aria-label="Action"><select id="aDept" aria-label="Department"></select><input id="aNote" placeholder="Short note" maxlength="1000" aria-label="Note"><button class="add" type="submit">Add</button></form>
-  <div class="flt">Show <select id="fAS" aria-label="Filter by status"><option value="open">Not done</option><option value="">Any status</option><option value="0">To check</option><option value="1">Planned</option><option value="2">In progress</option><option value="3">Done</option></select></div>
+  <div class="flt">Show <select id="fAS" aria-label="Filter by status"><option value="open">Not done</option><option value="now">Now only</option><option value="">Any status</option><option value="0">To check</option><option value="1">Planned</option><option value="2">In progress</option><option value="3">Done</option></select></div>
   <div id="actions"></div>
 </div></section>
 
@@ -665,19 +667,19 @@ function go(v){try{if(location.hash!=="#"+v)location.hash=v}catch(e){}show(v)}
 VIEWS.forEach(([k,n])=>{const b=el("button",null,n);b.type="button";b.dataset.v=k;b.onclick=()=>go(k);$("nav").appendChild(b)});
 window.addEventListener("hashchange",()=>show((location.hash||"").slice(1)));
 show((location.hash||"").slice(1));
-st.ideas=[];st.actions=[];
+st.ideas=[];st.actions=[];const PRI=["Now","Next","Later"];
 function board(c){let open=null,pend=false;const box=$(c.box);
   const editing=()=>{const a=document.activeElement;return !!a&&box.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="SELECT"||a.tagName==="INPUT")};
   function draw(){
     if(editing()){pend=true;return}pend=false;box.textContent="";
     const all=st[c.col],fd=c.dept(),fs=$(c.fs).value;
-    const l=all.filter(i=>(!fd||i.dept===fd)&&(fs===""||(fs==="open"?i.s!==3:i.s===Number(fs))));
+    const l=all.filter(i=>(!fd||i.dept===fd)&&(fs===""||(fs==="open"?i.s!==3:fs==="now"?i.p===0&&i.s!==3:i.s===Number(fs))));
     if(!l.length){box.appendChild(el("div","empty",all.length?"Nothing matches this filter.":c.empty));return}
-    TDEPTS.forEach(([k,n])=>{const g=l.filter(i=>i.dept===k).sort((a,b)=>(a.s===3)-(b.s===3)||a.at-b.at);if(!g.length)return;
+    TDEPTS.forEach(([k,n])=>{const g=l.filter(i=>i.dept===k).sort((a,b)=>(a.s===3)-(b.s===3)||(c.prio?(a.p-b.p):0)||a.at-b.at);if(!g.length)return;
       box.appendChild(el("div","qgrp",n+" · "+g.length));
       g.forEach(i=>{const ref=db&&db.doc(c.col+"/"+i.id),isOpen=open===i.id;
         const r=el("div","idea"+(i.s===3?" done":"")),h=el("div","idh");
-        const t=el("button","idt");t.type="button";t.setAttribute("aria-expanded",isOpen);t.appendChild(el("b",null,i.t));
+        const t=el("button","idt");t.type="button";t.setAttribute("aria-expanded",isOpen);if(c.prio&&i.s!==3)t.appendChild(el("span","pri p"+i.p,PRI[i.p]));t.appendChild(el("b",null,i.t));
         const tk=i.task&&st.tasks.find(x=>x.id===i.task);
         const tg=el("span","tags",(i.note?(i.note.length>90?i.note.slice(0,89)+"…":i.note):"")+(tk?(i.note?" · ":"")+"Task "+(tk.done?"done":"open"):""));if(tg.textContent)t.appendChild(tg);
         t.onclick=()=>{open=isOpen?null:i.id;draw()};h.appendChild(t);
@@ -689,6 +691,7 @@ function board(c){let open=null,pend=false;const box=$(c.box);
         if(isOpen){const p=el("div","idp");
           p.appendChild(lab(c.label,(()=>{const n=el("input");n.value=i.t;n.maxLength=200;n.disabled=!canWrite;n.setAttribute("aria-label",c.label);n.onchange=()=>{const v=n.value.trim();if(v)write(ref.update({t:v}))};return n})()));
           const ds=deptSel();ds.value=i.dept;ds.disabled=!canWrite;ds.onchange=()=>write(ref.update({dept:ds.value}));p.appendChild(lab("Department",ds));
+          if(c.prio){const ps=el("select");ps.setAttribute("aria-label","Priority");PRI.forEach((n,k)=>{const o=el("option",null,n);o.value=k;ps.appendChild(o)});ps.value=i.p;ps.disabled=!canWrite;ps.onchange=()=>write(ref.update({p:Number(ps.value)}));p.appendChild(lab("Priority",ps))}
           const ta=el("textarea");ta.value=i.note;ta.maxLength=4000;ta.placeholder=c.ph;ta.disabled=!canWrite;ta.setAttribute("aria-label","Note");ta.onchange=()=>write(ref.update({note:ta.value.trim()}));p.appendChild(lab("Note",ta));
           if(c.move){const mb=el("button","ghost",c.move[0]);mb.type="button";mb.disabled=!canWrite;mb.onclick=async()=>{try{const d={t:i.t,dept:i.dept,note:i.note,s:0,at:Date.now()};if(i.task)d.task=i.task;await db.collection(c.move[1]).add(d);await ref.delete();open=null}catch(e){write(Promise.reject(e))}};p.appendChild(mb)}
           r.appendChild(p)}
@@ -697,7 +700,7 @@ function board(c){let open=null,pend=false;const box=$(c.box);
   box.addEventListener("focusout",()=>setTimeout(()=>{if(pend&&!editing())draw()},0));
   $(c.fs).onchange=draw;
   $(c.form).addEventListener("submit",e=>{e.preventDefault();if(!db||!canWrite)return;const t=$(c.ft).value.trim();if(!t)return;
-    write(db.collection(c.col).add({t,dept:$(c.fdp).value,note:$(c.fn).value.trim(),s:0,at:Date.now()}));$(c.ft).value="";$(c.fn).value=""});
+    const d={t,dept:$(c.fdp).value,note:$(c.fn).value.trim(),s:0,at:Date.now()};if(c.prio)d.p=1;write(db.collection(c.col).add(d));$(c.ft).value="";$(c.fn).value=""});
   $(c.fdp).innerHTML=TDEPTS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("");
   return draw}
 const drawIdeasList=board({col:"ideas",box:"ideas",fs:"fIS",form:"if",ft:"iText",fdp:"iDept",fn:"iNote",link:"idea",label:"Idea",empty:"No ideas yet.",ph:"Scope, why it matters, who to involve",stl:["Idea","Planned","In progress","Done"],dept:()=>$("fIDept").value,move:["Move to Departments","actions"]});
@@ -705,12 +708,12 @@ function drawIdeas(){drawIdeasList()}
 $("fIDept").innerHTML='<option value="">All departments</option>'+TDEPTS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("");
 $("fIDept").onchange=drawIdeas;
 let aDept="";
-const drawActList=board({col:"actions",box:"actions",fs:"fAS",form:"af",ft:"aText",fdp:"aDept",fn:"aNote",link:"action",label:"Action",empty:"No actions yet.",ph:"What was seen, why it matters, next step",stl:["To check","Planned","In progress","Done"],dept:()=>aDept,move:["Move to Ideas","ideas"]});
+const drawActList=board({col:"actions",box:"actions",fs:"fAS",form:"af",ft:"aText",fdp:"aDept",fn:"aNote",link:"action",label:"Action",empty:"No actions yet.",ph:"What was seen, why it matters, next step",stl:["To check","Planned","In progress","Done"],prio:true,dept:()=>aDept,move:["Move to Ideas","ideas"]});
 function drawActions(){
   const cb=$("aChips");cb.textContent="";
-  const cnt=k=>st.actions.filter(a=>a.s!==3&&(!k||a.dept===k)).length;
+  const cnt=k=>st.actions.filter(a=>a.s!==3&&(!k||a.dept===k)).length,cntNow=k=>st.actions.filter(a=>a.s!==3&&a.p===0&&(!k||a.dept===k)).length;
   [["","All"],...TDEPTS].forEach(([k,n])=>{const c=cnt(k);if(k&&!c&&aDept!==k&&!st.actions.some(a=>a.dept===k))return;
-    const b=el("button","chip",n);b.type="button";b.setAttribute("aria-pressed",aDept===k);b.appendChild(el("span","n",String(c)));
+    const b=el("button","chip",n);b.type="button";b.setAttribute("aria-pressed",aDept===k);const cn=cntNow(k);b.appendChild(el("span","n",cn?cn+" now · "+c:String(c)));
     b.onclick=()=>{aDept=k;$("aDept").value=k||$("aDept").value;drawActions()};cb.appendChild(b)});
   drawActList()}
 const GRPS=[["meet","Sit down with people"],["collect","Collect"],["close","Close the day"],["","Other"]];
@@ -796,7 +799,7 @@ const timer=setTimeout(()=>{if(!db)$("status").textContent="Saved progress could
   db.collection("tasks").onSnapshot(s=>{st.tasks=s.docs.map(d=>{const x=d.data()||{};const u=Number(x.u);return{id:d.id,t:String(x.t||""),kind:x.kind==="target"?"target":"task",dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",u:u>=0&&u<=2?u:2,due:/^\d{4}-\d{2}-\d{2}$/.test(String(x.due||""))?String(x.due):"",done:!!x.done,mid:String(x.mid||""),iid:String(x.iid||""),g:["meet","collect","close"].includes(x.g)?x.g:"",at:Number(x.at)||0}});render()},fail);
   db.collection("notes").onSnapshot(s=>{st.notes=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",text:String(x.text||""),tid:String(x.tid||""),filed:!!x.filed,at:Number(x.at)||0}});render()},fail);
   db.collection("ideas").onSnapshot(s=>{st.ideas=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||"")}});render()},fail);
-  db.collection("actions").onSnapshot(s=>{st.actions=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||"")}});render()},fail);
+  db.collection("actions").onSnapshot(s=>{st.actions=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||""),p:[0,1,2].includes(Number(x.p))?Number(x.p):1}});render()},fail);
   const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))?String(v):"";
   db.collection("meetings").onSnapshot(s=>{st.meets=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),with:String(x.with||""),date:okDate(x.date),status:x.status===1?1:0,type:x.type==="review"?"review":"meeting"}});render()},fail);
   db.collection("agenda").onSnapshot(s=>{st.items=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,mid:String(x.mid||""),n:Number(x.n)||0,title:String(x.title||""),share:!!x.share,prep:String(x.prep||""),notes:String(x.notes||""),decision:String(x.decision||""),qid:String(x.qid||""),done:!!x.done,carried:String(x.carried||""),from:String(x.from||"")}});render()},fail);
