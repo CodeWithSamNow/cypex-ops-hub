@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-19
+- Departments page redesign: a card per department with counts (documents, open tasks with overdue, actions with Now, ideas). Opening one shows tabs Documents, Open tasks (add a task for that department), Actions and Ideas (both editable in place), with chips to switch department.
+- Department "ops" on stored records now reads as Operations (it showed as General before).
 - Departments: document cards per department (policies, SOPs) above the actions, from the new `docs` collection; a department chip shows when it has documents. First entries: Employee Code of Conduct (HR and admin), Operations Manual (Operations).
 
 ## 2026-12-07
