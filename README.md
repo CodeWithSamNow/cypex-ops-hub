@@ -9,7 +9,7 @@ Content lives in the Cypex Operations Handbook (Claude Doc): https://claude.ai/a
 - `sections`: id `<dept>__<0-6>`, `{s}` 0 empty, 1 drafted, 2 confirmed. Depts: sales, projects, operations, logistics, factory, aftersales.
 - `questions`: q01..q25 `{n, t, tab, s (0 open/1 asked/2 answered), p (0 week 1/1 first month/2 later), a, by, at, applied}`.
 - `tasks`: `{t, kind task|target, dept, u (0 urgent/1 high/2 normal), due YYYY-MM-DD, done, at, mid?, iid?}`.
-- `meetings`: `{title, with, date, status (0 planned/1 held), type meeting|review, prev?}`.
+- `meetings`: `{title, with, date, status (0 planned/1 held), type meeting|review, prev?, closed?, closedAt?}`. The Meetings page groups by person (prev chain, else the first name in `with`); a case is closed when all its meetings have `closed`.
 - `agenda`: `{mid, n, title (shared wording), share, prep (internal), notes, decision, qid, done, carried, from}`.
 - `tasks.g` (optional): meet | collect | close, the group on the Today page.
 - `notes`: `{title, dept, text, tid (task id, optional), filed, at}`. Routine "file notes": read notes where filed is false, sort each fact into the Handbook (tagged [Confirmed], source = note), questions (answers or new ones), tasks and ideas, flag conflicts, then set filed=true.

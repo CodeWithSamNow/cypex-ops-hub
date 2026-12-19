@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-19
+- Meetings page cleanup: one row per person (meetings linked by follow-up or the same name are grouped), sections Upcoming and Held, no decision yet; a planned meeting whose date has passed is flagged Past date. A person bar above the meeting switches between their meetings and has Close case / Reopen; closed cases are hidden behind Show closed. Closed meetings are left out of the Overview next meeting and the question picker. Meetings gain `closed`, `closedAt`.
 - Departments page redesign: a card per department with counts (documents, open tasks with overdue, actions with Now, ideas). Opening one shows tabs Documents, Open tasks (add a task for that department), Actions and Ideas (both editable in place), with chips to switch department.
 - Department "ops" on stored records now reads as Operations (it showed as General before).
 - Departments: document cards per department (policies, SOPs) above the actions, from the new `docs` collection; a department chip shows when it has documents. First entries: Employee Code of Conduct (HR and admin), Operations Manual (Operations).
