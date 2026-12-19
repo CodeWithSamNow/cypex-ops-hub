@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-19
+- Departments: document cards per department (policies, SOPs) above the actions, from the new `docs` collection; a department chip shows when it has documents. First entries: Employee Code of Conduct (HR and admin), Operations Manual (Operations).
+
 ## 2026-12-07
 - Departments: actions get a priority (Now, Next, Later) shown as a badge, editable in the panel, sorted first; chips show how many are Now; "Now only" filter.
 

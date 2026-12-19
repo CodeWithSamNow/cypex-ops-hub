@@ -199,6 +199,8 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 #if,#af{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .chips .chip{flex:none}
+.ddocs{margin:0 0 14px}
+.ddocs:empty{display:none}
 .chip .n{opacity:.6;margin-left:6px}
 .pri{display:inline-block;font:600 11px Inter;text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:1px 6px;margin-right:8px;vertical-align:2px;border:1px solid currentColor}
 .pri.p0{color:var(--coral)}.pri.p1{color:var(--amber)}.pri.p2{color:var(--mute)}
@@ -313,8 +315,9 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 </div></section>
 
 <section class="band view" data-view="depts" hidden><div class="wrap narrow">
-  <h2>Departments <span class="info" tabindex="0" role="note" aria-label="Open actions per department: problems seen and fixes to make. Pick a department, click an action to edit it, click its status to move it on, and make it a task when work starts." data-tip="Open actions per department: problems seen and fixes to make. Pick a department, click an action to edit it, click its status to move it on, and make it a task when work starts.">i</span></h2>
+  <h2>Departments <span class="info" tabindex="0" role="note" aria-label="Documents and open actions per department. Pick a department to see its documents (policies, SOPs) and its actions: problems seen and fixes to make. Click an action to edit it, click its status to move it on, and make it a task when work starts." data-tip="Documents and open actions per department. Pick a department to see its documents (policies, SOPs) and its actions: problems seen and fixes to make. Click an action to edit it, click its status to move it on, and make it a task when work starts.">i</span></h2>
   <div class="chips" id="aChips" role="group" aria-label="Department"></div>
+  <div class="links ddocs" id="dDocs"></div>
   <form id="af"><input class="ti" id="aText" placeholder="New action" required maxlength="200" aria-label="Action"><select id="aDept" aria-label="Department"></select><input id="aNote" placeholder="Short note" maxlength="1000" aria-label="Note"><button class="add" type="submit">Add</button></form>
   <div class="flt">Show <select id="fAS" aria-label="Filter by status"><option value="open">Not done</option><option value="now">Now only</option><option value="">Any status</option><option value="0">To check</option><option value="1">Planned</option><option value="2">In progress</option><option value="3">Done</option></select></div>
   <div id="actions"></div>
@@ -347,7 +350,7 @@ const QST=["Open","Asked","Answered"],SECST=["empty","drafted","confirmed"];
 const TDEPTS=[["general","General"],...DEPTS.map(d=>[d[0],d[1]]),["hr","HR and admin"]],URG=["Urgent","High","Normal"];
 const PR=["Week 1","First month","Later"];
 const dname=k=>(TDEPTS.find(d=>d[0]===k)||TDEPTS[0])[1];
-const st={sec:{},qs:[],tasks:[]};
+const st={sec:{},qs:[],tasks:[],docs:[]};
 let db=null,canWrite=false,showAll=false,openQ=null;const drafts={};
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e};
@@ -712,9 +715,11 @@ const drawActList=board({col:"actions",box:"actions",fs:"fAS",form:"af",ft:"aTex
 function drawActions(){
   const cb=$("aChips");cb.textContent="";
   const cnt=k=>st.actions.filter(a=>a.s!==3&&(!k||a.dept===k)).length,cntNow=k=>st.actions.filter(a=>a.s!==3&&a.p===0&&(!k||a.dept===k)).length;
-  [["","All"],...TDEPTS].forEach(([k,n])=>{const c=cnt(k);if(k&&!c&&aDept!==k&&!st.actions.some(a=>a.dept===k))return;
+  [["","All"],...TDEPTS].forEach(([k,n])=>{const c=cnt(k);if(k&&!c&&aDept!==k&&!st.actions.some(a=>a.dept===k)&&!st.docs.some(d=>d.dept===k))return;
     const b=el("button","chip",n);b.type="button";b.setAttribute("aria-pressed",aDept===k);const cn=cntNow(k);b.appendChild(el("span","n",cn?cn+" now · "+c:String(c)));
     b.onclick=()=>{aDept=k;$("aDept").value=k||$("aDept").value;drawActions()};cb.appendChild(b)});
+  const dd=$("dDocs");dd.textContent="";
+  st.docs.filter(d=>!aDept||d.dept===aDept).forEach(d=>{const x=el("a");x.href=d.url;x.target="_blank";x.rel="noopener";x.appendChild(el("b",null,d.t));x.appendChild(el("span",null,d.note||dname(d.dept)));dd.appendChild(x)});
   drawActList()}
 const GRPS=[["meet","Sit down with people"],["collect","Collect"],["close","Close the day"],["","Other"]];
 function todayList(){const d=today(),ts=st.tasks.filter(t=>t.kind==="task");return{late:ts.filter(t=>t.due&&t.due<d&&!t.done).sort((a,b)=>a.due.localeCompare(b.due)),due:ts.filter(t=>t.due===d)}}
@@ -801,6 +806,7 @@ const timer=setTimeout(()=>{if(!db)$("status").textContent="Saved progress could
   db.collection("ideas").onSnapshot(s=>{st.ideas=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||"")}});render()},fail);
   db.collection("actions").onSnapshot(s=>{st.actions=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||""),p:[0,1,2].includes(Number(x.p))?Number(x.p):1}});render()},fail);
   const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))?String(v):"";
+  db.collection("docs").onSnapshot(s=>{st.docs=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,t:String(x.t||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",note:String(x.note||""),url:String(x.url||""),n:Number(x.n)||0}}).filter(d=>d.t&&/^https:\/\/claude\.ai\//.test(d.url)).sort((a,b)=>a.n-b.n||a.t.localeCompare(b.t));render()},fail);
   db.collection("meetings").onSnapshot(s=>{st.meets=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),with:String(x.with||""),date:okDate(x.date),status:x.status===1?1:0,type:x.type==="review"?"review":"meeting"}});render()},fail);
   db.collection("agenda").onSnapshot(s=>{st.items=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,mid:String(x.mid||""),n:Number(x.n)||0,title:String(x.title||""),share:!!x.share,prep:String(x.prep||""),notes:String(x.notes||""),decision:String(x.decision||""),qid:String(x.qid||""),done:!!x.done,carried:String(x.carried||""),from:String(x.from||"")}});render()},fail);
 })();
