@@ -108,6 +108,19 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 .mi{text-align:left;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;padding:10px 12px;cursor:pointer;font:15px Inter}
 .mi.on{border-color:var(--ink);background:var(--panel)}
 .mi b{display:block;font-weight:600}
+.mgrp{font:600 12px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 0}
+.mgrp:first-child{margin-top:0}
+.mi.off{opacity:.6}
+.nline{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px}
+.nfile{background:none;border:0;padding:4px;cursor:pointer}
+.nfile:disabled{cursor:default}
+@media(max-width:600px){.nline .chev{grid-column:auto;grid-row:auto}}
+.x.arm{width:auto;font:600 13px Inter;color:var(--coral);padding:0 8px}
+.mi .late{color:var(--coral);font-weight:600}
+.mlist .linkbtn{justify-self:start;margin-top:10px}
+.mcase{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;padding:0 0 14px;margin:0 0 18px;border-bottom:1px solid var(--rule)}
+.mcl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.mcl b{font:700 20px/1.25 "Inter Tight",Inter,sans-serif}
 .md{font-size:13px;color:var(--mute)}
 .ms.m0{color:var(--amber);font-weight:600}
 .ms.m1{color:var(--green);font-weight:600}
@@ -199,6 +212,20 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 #if,#af{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .chips .chip{flex:none}
+.dgrid[hidden]{display:none}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.dcard{display:flex;flex-direction:column;gap:10px;text-align:left;border:1px solid var(--rule);border-radius:10px;padding:16px 18px;background:var(--bg);color:var(--ink);font:15px/1.4 Inter;cursor:pointer}
+.dcard:hover{border-color:var(--ink)}
+.dcard b{font:700 18px/1.25 "Inter Tight",Inter,sans-serif}
+.dlines{display:flex;flex-direction:column;gap:2px}
+.dl i{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;display:inline-block;min-width:1.6em}
+.dl em{font-style:normal;color:var(--coral);font-weight:600}
+.dl.z{color:var(--mute)}
+.dhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:6px 0 0}
+.dhead h3{margin:0;font:700 20px/1.25 "Inter Tight",Inter,sans-serif;color:var(--ink)}
+.dhead span{color:var(--coral);font-weight:600;font-size:14px}
+.mtabs button .n{font-weight:500;color:var(--mute);margin-left:6px;font-variant-numeric:tabular-nums}
+.dpan{padding-top:16px}
 .chip .n{opacity:.6;margin-left:6px}
 .pri{display:inline-block;font:600 11px Inter;text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:1px 6px;margin-right:8px;vertical-align:2px;border:1px solid currentColor}
 .pri.p0{color:var(--coral)}.pri.p1{color:var(--amber)}.pri.p2{color:var(--mute)}
@@ -306,18 +333,35 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 </div></section>
 
 <section class="band view" data-view="notes" hidden><div class="wrap narrow">
-  <h2>Notes <span class="info" tabindex="0" role="note" aria-label="Raw notes from meetings and conversations. Write freely; ask Claude to file notes and each one is sorted into the Handbook, questions, tasks and ideas, then marked Filed." data-tip="Raw notes from meetings and conversations. Write freely; ask Claude to file notes and each one is sorted into the Handbook, questions, tasks and ideas, then marked Filed.">i</span></h2>
+  <h2>Notes <span class="info" tabindex="0" role="note" aria-label="Raw notes from meetings and conversations. Write freely; ask Claude to file notes and each one is sorted into the Handbook, questions, tasks and ideas, then marked Filed. Click a badge to mark a note filed yourself; × deletes it." data-tip="Raw notes from meetings and conversations. Write freely; ask Claude to file notes and each one is sorted into the Handbook, questions, tasks and ideas, then marked Filed. Click a badge to mark a note filed yourself; × deletes it.">i</span></h2>
   <form id="nf"><input id="nTitle" placeholder="New note, for example Sit-down with sales" required maxlength="200" aria-label="Note title"><select id="nDept" aria-label="Department"></select><button class="add" type="submit">New note</button></form>
   <div class="flt">Show <select id="fNS" aria-label="Filter notes"><option value="0">To file</option><option value="">All</option><option value="1">Filed</option></select></div>
   <div id="notes"></div>
 </div></section>
 
 <section class="band view" data-view="depts" hidden><div class="wrap narrow">
-  <h2>Departments <span class="info" tabindex="0" role="note" aria-label="Open actions per department: problems seen and fixes to make. Pick a department, click an action to edit it, click its status to move it on, and make it a task when work starts." data-tip="Open actions per department: problems seen and fixes to make. Pick a department, click an action to edit it, click its status to move it on, and make it a task when work starts.">i</span></h2>
-  <div class="chips" id="aChips" role="group" aria-label="Department"></div>
-  <form id="af"><input class="ti" id="aText" placeholder="New action" required maxlength="200" aria-label="Action"><select id="aDept" aria-label="Department"></select><input id="aNote" placeholder="Short note" maxlength="1000" aria-label="Note"><button class="add" type="submit">Add</button></form>
-  <div class="flt">Show <select id="fAS" aria-label="Filter by status"><option value="open">Not done</option><option value="now">Now only</option><option value="">Any status</option><option value="0">To check</option><option value="1">Planned</option><option value="2">In progress</option><option value="3">Done</option></select></div>
-  <div id="actions"></div>
+  <h2>Departments <span class="info" tabindex="0" role="note" aria-label="Pick a department to see its documents, open tasks, actions (problems seen and fixes to make) and ideas. Click an action or idea to edit it, click its status to move it on, and make it a task when work starts." data-tip="Pick a department to see its documents, open tasks, actions (problems seen and fixes to make) and ideas. Click an action or idea to edit it, click its status to move it on, and make it a task when work starts.">i</span></h2>
+  <div class="dgrid" id="dGrid"></div>
+  <div id="dOne" hidden>
+    <div class="chips" id="aChips" role="group" aria-label="Department"></div>
+    <div class="dhead"><h3 id="dName"></h3><span id="dSum"></span></div>
+    <div class="mtabs" id="dTabs" role="tablist" aria-label="Department sections"></div>
+    <div class="dpan" id="dPan-docs"><div class="links ddocs" id="dDocs"></div></div>
+    <div class="dpan" id="dPan-tasks" hidden>
+      <form id="dtf"><input class="ti" id="dtText" placeholder="New task" required maxlength="200" aria-label="Task"><select id="dtUrg" aria-label="Urgency"><option value="0">Urgent</option><option value="1">High</option><option value="2" selected>Normal</option></select><input type="date" id="dtDue" aria-label="Due date"><button class="add" type="submit">Add</button></form>
+      <div id="dTasks"></div>
+    </div>
+    <div class="dpan" id="dPan-actions" hidden>
+      <form id="af"><input class="ti" id="aText" placeholder="New action" required maxlength="200" aria-label="Action"><select id="aDept" aria-label="Department" hidden></select><input id="aNote" placeholder="Short note" maxlength="1000" aria-label="Note"><button class="add" type="submit">Add</button></form>
+      <div class="flt">Show <select id="fAS" aria-label="Filter by status"><option value="open">Not done</option><option value="now">Now only</option><option value="">Any status</option><option value="0">To check</option><option value="1">Planned</option><option value="2">In progress</option><option value="3">Done</option></select></div>
+      <div id="actions"></div>
+    </div>
+    <div class="dpan" id="dPan-ideas" hidden>
+      <form id="dif"><input class="ti" id="dIText" placeholder="New idea" required maxlength="200" aria-label="Idea"><select id="dIDept" aria-label="Department" hidden></select><input id="dINote" placeholder="Short note" maxlength="1000" aria-label="Note"><button class="add" type="submit">Add</button></form>
+      <div class="flt">Show <select id="dIS" aria-label="Filter by status"><option value="open">Not done</option><option value="">Any status</option><option value="0">Idea</option><option value="1">Planned</option><option value="2">In progress</option><option value="3">Done</option></select></div>
+      <div id="dIdeas"></div>
+    </div>
+  </div>
 </div></section>
 
 <section class="band view" data-view="ideas" hidden><div class="wrap narrow">
@@ -345,9 +389,10 @@ const SECS=[["Purpose","Pur"],["Head and team","Team"],["Process map","Proc"],["
 const LINKS=[["Overview","What the company is and how it makes money","5ade13dc-8e44"],["Open questions","Unknowns with who to ask","e8c9c244-4298"],["Departments","Template tabs for each department","0edcda12-97b6"],["Brands and entities","Group structure and partner brands","cd60a373-8f28"],["Industry and compliance","Market, standards, permits, contract cash","d5156f5d-30da"],["Sites","What each location does","8efebeb8-ffce"],["Change log","Every edit that matters","616c9c4e-ea79"]];
 const QST=["Open","Asked","Answered"],SECST=["empty","drafted","confirmed"];
 const TDEPTS=[["general","General"],...DEPTS.map(d=>[d[0],d[1]]),["hr","HR and admin"]],URG=["Urgent","High","Normal"];
+const ndept=v=>{v=v==="ops"?"operations":String(v||"");return TDEPTS.some(k=>k[0]===v)?v:"general"};
 const PR=["Week 1","First month","Later"];
 const dname=k=>(TDEPTS.find(d=>d[0]===k)||TDEPTS[0])[1];
-const st={sec:{},qs:[],tasks:[]};
+const st={sec:{},qs:[],tasks:[],docs:[]};
 let db=null,canWrite=false,showAll=false,openQ=null;const drafts={};
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e};
@@ -412,7 +457,7 @@ function qPanel(q){
   sv.onclick=()=>{const a=d.a.trim();if(!a&&!q.a)return;write(ref.update({a,by:d.by.trim(),s:a?2:q.s,applied:false,at:Date.now()}));delete drafts[q.id];openQ=null;drawQs()};
   const cx=el("button","ghost","Close");cx.type="button";cx.onclick=()=>{delete drafts[q.id];openQ=null;drawQs()};
   row.appendChild(sv);row.appendChild(cx);p.appendChild(row);
-  const ups=st.meets.filter(m=>m.status===0&&!st.items.some(i=>i.mid===m.id&&i.qid===q.id)).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const ups=st.meets.filter(m=>m.status===0&&!m.closed&&!st.items.some(i=>i.mid===m.id&&i.qid===q.id)).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   if(canWrite&&ups.length){const ar=el("div","row"),ms=el("select");ms.setAttribute("aria-label","Meeting");ups.forEach(m=>{const o=el("option",null,(m.title||"Meeting")+(m.date?", "+fmt(m.date):""));o.value=m.id;ms.appendChild(o)});
     const ab=el("button","ghost","Add to meeting");ab.type="button";
     ab.onclick=()=>{const mid=ms.value,its=st.items.filter(i=>i.mid===mid);write(db.collection("agenda").add({mid,n:(its.length?Math.max(...its.map(i=>i.n)):0)+1,title:q.t,share:true,prep:"",notes:"",decision:"",qid:q.id,done:false}));};
@@ -473,22 +518,40 @@ function agendaText(m,items){
   items.filter(i=>i.share).forEach((it,i)=>{s+=(i+1)+". "+it.title+"\n";const q=st.qs.find(q=>q.id===it.qid);if(q)s+="   To prepare: "+q.t+"\n"});
   return s.trim();
 }
+let showClosed=false;
+const pname=w=>String(w||"").split(/[,(]/)[0].trim();
+function cases(){const by={},key=m=>{const seen=new Set();let x=m;while(x.prev&&!seen.has(x.id)){seen.add(x.id);const p=st.meets.find(y=>y.id===x.prev);if(!p)break;x=p}return pname(x.with||x.title).toLowerCase()||x.id};
+  st.meets.forEach(m=>{const k=key(m);(by[k]=by[k]||[]).push(m)});
+  return Object.values(by).map(ms=>{ms.sort((a,b)=>(a.date||"").localeCompare(b.date||""));const up=ms.filter(m=>m.status===0);const root=ms[0];
+    return{ms,name:pname(root.with)||root.title||"Meeting",next:up[0]||null,last:ms[ms.length-1],closed:ms.every(m=>m.closed)}})}
+function caseOf(id){return cases().find(c=>c.ms.some(m=>m.id===id))}
+function pickCase(c){const m=c.next||c.last;selM=m.id;lastCopy=null;openItem=null;editM=null;pickFor=null;drawMeetings()}
 function drawMeetings(){
   if(isEditing()){pendingM=true;return}
   pendingM=false;
   const list=$("mList"),det=$("mDet");list.textContent="";det.textContent="";
-  const ms=[...st.meets].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  if(selM&&!ms.some(m=>m.id===selM))selM=null;
-  if(!selM&&ms.length){const up=ms.filter(m=>m.status===0).sort((a,b)=>(a.date||"").localeCompare(b.date||""));selM=(up[0]||ms[0]).id}
-  ms.forEach(m=>{
-    const b=el("button","mi"+(m.id===selM?" on":""));b.type="button";
-    b.appendChild(el("b",null,m.title||m.with||"Untitled"));
-    const s=el("span","md",(m.date?fmtD(m.date):"No date")+" · ");s.appendChild(el("span","ms m"+m.status,MS[m.status]));if(m.type==="review")s.appendChild(document.createTextNode(" · Review"));
-    b.appendChild(s);b.onclick=()=>{selM=m.id;lastCopy=null;openItem=null;editM=null;pickFor=null;drawMeetings()};list.appendChild(b);
-  });
-  if(!ms.length)list.appendChild(el("div","empty","No meetings yet."));
-  const m=ms.find(x=>x.id===selM);
+  const cs=cases(),open=cs.filter(c=>!c.closed),up=open.filter(c=>c.next).sort((a,b)=>(a.next.date||"9999").localeCompare(b.next.date||"9999")),wait=open.filter(c=>!c.next).sort((a,b)=>(b.last.date||"").localeCompare(a.last.date||"")),shut=cs.filter(c=>c.closed).sort((a,b)=>(b.last.date||"").localeCompare(a.last.date||""));
+  if(selM&&!st.meets.some(m=>m.id===selM))selM=null;
+  if(selM){const c=caseOf(selM);if(c&&c.closed&&!showClosed)selM=null}
+  if(!selM){const c=up[0]||wait[0];if(c)selM=(c.next||c.last).id}
+  const row=c=>{const sel=c.ms.some(m=>m.id===selM);const b=el("button","mi"+(sel?" on":"")+(c.closed?" off":""));b.type="button";
+    b.appendChild(el("b",null,c.name));
+    const m=c.next||c.last,s=el("span","md",(m.date?fmtD(m.date):"No date")+(c.ms.length>1?" · "+c.ms.length+" meetings":""));if(c.next&&!c.closed&&m.date&&m.date<today())s.appendChild(el("span","late"," · Past date"));b.appendChild(s);
+    b.onclick=()=>pickCase(c);return b};
+  const sec=(t,arr)=>{if(!arr.length)return;list.appendChild(el("div","mgrp",t+" · "+arr.length));arr.forEach(c=>list.appendChild(row(c)))};
+  sec("Upcoming",up);sec("Held, no decision yet",wait);
+  if(!open.length)list.appendChild(el("div","empty","No open meetings."));
+  if(shut.length){const t=el("button","linkbtn",(showClosed?"Hide closed":"Show closed")+" ("+shut.length+")");t.type="button";t.onclick=()=>{showClosed=!showClosed;drawMeetings()};list.appendChild(t);if(showClosed)shut.forEach(c=>list.appendChild(row(c)))}
+  const m=st.meets.find(x=>x.id===selM);
   if(!m){det.appendChild(el("div","empty","Add a meeting to start an agenda."));return}
+  const c=caseOf(m.id),bar=el("div","mcase");
+  const tl=el("div","mcl");tl.appendChild(el("b",null,c.name));
+  if(c.ms.length>1){const ch=el("div","seg");c.ms.forEach((x,i)=>{const b=el("button",null,(x.date?fmt(x.date):"No date")+" · "+MS[x.status]);b.type="button";b.setAttribute("aria-pressed",x.id===m.id);b.onclick=()=>{selM=x.id;lastCopy=null;openItem=null;editM=null;pickFor=null;drawMeetings()};ch.appendChild(b)});tl.appendChild(ch)}
+  bar.appendChild(tl);
+  const cb=el("button","ghost",c.closed?"Reopen":"Close case");cb.type="button";cb.disabled=!canWrite;
+  cb.title=c.closed?"Show this person under open meetings again":"Done with this person: hide all their meetings from the list";
+  cb.onclick=async()=>{const v=!c.closed;try{await Promise.all(c.ms.map(x=>db.doc("meetings/"+x.id).update(v?{closed:true,closedAt:Date.now()}:{closed:false})));if(v&&!showClosed)selM=null}catch(e){write(Promise.reject(e))}};
+  bar.appendChild(cb);det.appendChild(bar);
   det.appendChild(meetDetail(m));
 }
 function meetDetail(m){
@@ -632,7 +695,7 @@ function card(title,v,label){const c=el("div","card"),h=el("div","cardh");h.appe
 function hrow(n,t,meta,cls,fn){const b=el("button","hrow"+(n==null?" non":""));b.type="button";if(n!=null)b.appendChild(el("span","hn",n));b.appendChild(el("span","ht",t));b.appendChild(el("span","hm"+(cls?" "+cls:""),meta));b.title=t;b.onclick=fn;return b}
 function drawHome(){
   const h=$("home");h.textContent="";
-  const nm=st.meets.filter(m=>m.status===0).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"))[0];
+  const nm=st.meets.filter(m=>m.status===0&&!m.closed).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"))[0];
   const c1=card("Next meeting","meetings","All meetings");
   if(nm){const its=st.items.filter(i=>i.mid===nm.id).sort((a,b)=>a.n-b.n);
     c1.appendChild(el("div","big",nm.title||"Meeting"));
@@ -676,7 +739,7 @@ function board(c){let open=null,pend=false;const box=$(c.box);
     const l=all.filter(i=>(!fd||i.dept===fd)&&(fs===""||(fs==="open"?i.s!==3:fs==="now"?i.p===0&&i.s!==3:i.s===Number(fs))));
     if(!l.length){box.appendChild(el("div","empty",all.length?"Nothing matches this filter.":c.empty));return}
     TDEPTS.forEach(([k,n])=>{const g=l.filter(i=>i.dept===k).sort((a,b)=>(a.s===3)-(b.s===3)||(c.prio?(a.p-b.p):0)||a.at-b.at);if(!g.length)return;
-      box.appendChild(el("div","qgrp",n+" · "+g.length));
+      if(!c.flat)box.appendChild(el("div","qgrp",n+" · "+g.length));
       g.forEach(i=>{const ref=db&&db.doc(c.col+"/"+i.id),isOpen=open===i.id;
         const r=el("div","idea"+(i.s===3?" done":"")),h=el("div","idh");
         const t=el("button","idt");t.type="button";t.setAttribute("aria-expanded",isOpen);if(c.prio&&i.s!==3)t.appendChild(el("span","pri p"+i.p,PRI[i.p]));t.appendChild(el("b",null,i.t));
@@ -707,15 +770,39 @@ const drawIdeasList=board({col:"ideas",box:"ideas",fs:"fIS",form:"if",ft:"iText"
 function drawIdeas(){drawIdeasList()}
 $("fIDept").innerHTML='<option value="">All departments</option>'+TDEPTS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("");
 $("fIDept").onchange=drawIdeas;
-let aDept="";
-const drawActList=board({col:"actions",box:"actions",fs:"fAS",form:"af",ft:"aText",fdp:"aDept",fn:"aNote",link:"action",label:"Action",empty:"No actions yet.",ph:"What was seen, why it matters, next step",stl:["To check","Planned","In progress","Done"],prio:true,dept:()=>aDept,move:["Move to Ideas","ideas"]});
+let aDept="",dTab="";
+const drawActList=board({col:"actions",box:"actions",fs:"fAS",form:"af",ft:"aText",fdp:"aDept",fn:"aNote",link:"action",label:"Action",empty:"No actions yet.",ph:"What was seen, why it matters, next step",stl:["To check","Planned","In progress","Done"],prio:true,flat:true,dept:()=>aDept,move:["Move to Ideas","ideas"]});
+const drawDIdeas=board({col:"ideas",box:"dIdeas",fs:"dIS",form:"dif",ft:"dIText",fdp:"dIDept",fn:"dINote",link:"idea",label:"Idea",empty:"No ideas yet.",ph:"Scope, why it matters, who to involve",stl:["Idea","Planned","In progress","Done"],flat:true,dept:()=>aDept,move:["Move to actions","actions"]});
+const DTABS=[["docs","Documents"],["tasks","Open tasks"],["actions","Actions"],["ideas","Ideas"]];
+function dStats(k){const tk=st.tasks.filter(t=>t.kind==="task"&&!t.done&&t.dept===k),d=today();
+  return{docs:st.docs.filter(x=>x.dept===k).length,tasks:tk.length,late:tk.filter(t=>t.due&&t.due<d).length,actions:st.actions.filter(a=>a.s!==3&&a.dept===k).length,now:st.actions.filter(a=>a.s!==3&&a.p===0&&a.dept===k).length,ideas:st.ideas.filter(i=>i.s!==3&&i.dept===k).length}}
+function pickDept(k,tab){aDept=k;if(tab)dTab=tab;else if(k){const s=dStats(k);dTab=s.docs?"docs":s.tasks?"tasks":s.actions?"actions":"docs"}$("aDept").value=k||$("aDept").value;$("dIDept").value=k||$("dIDept").value;drawActions();window.scrollTo({top:0})}
 function drawActions(){
+  const grid=$("dGrid"),one=$("dOne");grid.hidden=!!aDept;one.hidden=!aDept;
+  if(!aDept){grid.textContent="";
+    TDEPTS.forEach(([k,n])=>{const s=dStats(k);if(k==="general"&&!s.docs&&!s.tasks&&!s.actions&&!s.ideas)return;
+      const b=el("button","dcard");b.type="button";b.appendChild(el("b",null,n));
+      const ul=el("div","dlines");
+      [["docs",s.docs,s.docs===1?"document":"documents",""],["tasks",s.tasks,s.tasks===1?"open task":"open tasks",s.late?s.late+" overdue":""],["actions",s.actions,s.actions===1?"action":"actions",s.now?s.now+" now":""],["ideas",s.ideas,s.ideas===1?"idea":"ideas",""]].forEach(([t,c,w,x])=>{
+        const r=el("span","dl"+(c?"":" z"));r.appendChild(el("i",null,String(c)));r.appendChild(document.createTextNode(" "+w));if(x)r.appendChild(el("em",null," · "+x));ul.appendChild(r)});
+      b.appendChild(ul);b.onclick=()=>pickDept(k);grid.appendChild(b)});
+    return}
   const cb=$("aChips");cb.textContent="";
-  const cnt=k=>st.actions.filter(a=>a.s!==3&&(!k||a.dept===k)).length,cntNow=k=>st.actions.filter(a=>a.s!==3&&a.p===0&&(!k||a.dept===k)).length;
-  [["","All"],...TDEPTS].forEach(([k,n])=>{const c=cnt(k);if(k&&!c&&aDept!==k&&!st.actions.some(a=>a.dept===k))return;
-    const b=el("button","chip",n);b.type="button";b.setAttribute("aria-pressed",aDept===k);const cn=cntNow(k);b.appendChild(el("span","n",cn?cn+" now · "+c:String(c)));
-    b.onclick=()=>{aDept=k;$("aDept").value=k||$("aDept").value;drawActions()};cb.appendChild(b)});
-  drawActList()}
+  [["","All departments"],...TDEPTS].forEach(([k,n])=>{const s=k?dStats(k):null;if(k==="general"&&aDept!==k&&!s.docs&&!s.tasks&&!s.actions&&!s.ideas)return;
+    const b=el("button","chip",n);b.type="button";b.setAttribute("aria-pressed",aDept===k);b.onclick=()=>pickDept(k);cb.appendChild(b)});
+  const s=dStats(aDept);$("dName").textContent=dname(aDept);
+  $("dSum").textContent=[s.late?s.late+" overdue":"",s.now?s.now+" action"+(s.now>1?"s":"")+" now":""].filter(Boolean).join(" · ");
+  const tb=$("dTabs");tb.textContent="";
+  DTABS.forEach(([k,n])=>{const b=el("button",null,n);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",dTab===k);b.appendChild(el("span","n",String(s[k])));b.onclick=()=>{dTab=k;drawActions()};tb.appendChild(b);$("dPan-"+k).hidden=dTab!==k});
+  const dd=$("dDocs");dd.textContent="";const docs=st.docs.filter(d=>d.dept===aDept);
+  if(!docs.length)dd.appendChild(el("div","empty","No documents yet."));
+  docs.forEach(d=>{const x=el("a");x.href=d.url;x.target="_blank";x.rel="noopener";x.appendChild(el("b",null,d.t));x.appendChild(el("span",null,d.note||"Open"));dd.appendChild(x)});
+  const tl=$("dTasks");tl.textContent="";
+  const ts=st.tasks.filter(t=>t.kind==="task"&&!t.done&&t.dept===aDept).sort((a,b)=>(a.u-b.u)||((a.due||"9999").localeCompare(b.due||"9999")));
+  if(!ts.length)tl.appendChild(el("div","empty","No open tasks."));ts.forEach(t=>tl.appendChild(taskRow(t)));
+  drawActList();drawDIdeas()}
+$("dtf").addEventListener("submit",e=>{e.preventDefault();if(!db||!canWrite||!aDept)return;const t=$("dtText").value.trim();if(!t)return;
+  const due=$("dtDue").value;write(db.collection("tasks").add({t,kind:"task",dept:aDept,u:Number($("dtUrg").value),due:/^\d{4}-\d{2}-\d{2}$/.test(due)?due:"",done:false,at:Date.now()}));$("dtText").value="";$("dtDue").value=""});
 const GRPS=[["meet","Sit down with people"],["collect","Collect"],["close","Close the day"],["","Other"]];
 function todayList(){const d=today(),ts=st.tasks.filter(t=>t.kind==="task");return{late:ts.filter(t=>t.due&&t.due<d&&!t.done).sort((a,b)=>a.due.localeCompare(b.due)),due:ts.filter(t=>t.due===d)}}
 function todayRow(t){const r=el("div","task"+(t.done?" done":""));
@@ -748,10 +835,15 @@ function drawNotes(){
   const l=st.notes.filter(n=>f===""||(f==="1")===n.filed||n.id===openNote).sort((a,b)=>b.at-a.at);
   if(!l.length){box.appendChild(el("div","empty",st.notes.length?"Nothing to file.":"No notes yet."));return}
   l.forEach(n=>{const ref=db&&db.doc("notes/"+n.id),open=openNote===n.id;
-    const r=el("div","ir"+(open?" open":""));const hd=el("button","irh");hd.type="button";hd.setAttribute("aria-expanded",open);hd.style.gridTemplateColumns="minmax(0,1fr) auto 1.5em";
+    const r=el("div","ir"+(open?" open":""));const line=el("div","nline");const hd=el("button","irh");hd.type="button";hd.setAttribute("aria-expanded",open);hd.style.gridTemplateColumns="minmax(0,1fr) 1.5em";
     const tl=el("span");tl.appendChild(el("span","irt",n.title||"Untitled"));tl.appendChild(el("span","tags",dname(n.dept)+" · "+new Date(n.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})+(n.text?" · "+n.text.split(/\s+/).filter(Boolean).length+" words":"")));hd.appendChild(tl);
-    const bd=el("span","irb");bd.appendChild(n.filed?bdg("Filed","g"):bdg("To file","a"));hd.appendChild(bd);hd.appendChild(el("span","chev",open?"−":"+"));
-    hd.onclick=()=>{openNote=open?null:n.id;drawNotes()};r.appendChild(hd);
+    hd.appendChild(el("span","chev",open?"−":"+"));
+    hd.onclick=()=>{openNote=open?null:n.id;drawNotes()};line.appendChild(hd);
+    const fb=el("button","nfile");fb.type="button";fb.disabled=!canWrite;fb.appendChild(n.filed?bdg("Filed","g"):bdg("To file","a"));fb.title=n.filed?"Click to move back to To file":"Click to mark as filed";fb.setAttribute("aria-label",(n.filed?"Filed. Move back to To file: ":"To file. Mark as filed: ")+(n.title||"note"));
+    fb.onclick=()=>write(ref.update({filed:!n.filed}));line.appendChild(fb);
+    const dx=el("button","x"+(delArm==="n"+n.id?" arm":""),delArm==="n"+n.id?"Delete?":"×");dx.type="button";dx.disabled=!canWrite;dx.setAttribute("aria-label","Delete note: "+(n.title||"note"));
+    dx.onclick=()=>{if(delArm!=="n"+n.id){delArm="n"+n.id;drawNotes();setTimeout(()=>{if(delArm==="n"+n.id){delArm=null;drawNotes()}},4000);return}delArm=null;if(openNote===n.id)openNote=null;write(ref.delete())};line.appendChild(dx);
+    r.appendChild(line);
     if(open){const p=el("div","irp");p.style.paddingLeft="6px";
       const ti=el("input");ti.value=n.title;ti.maxLength=200;ti.disabled=!canWrite;ti.setAttribute("aria-label","Title");ti.onchange=()=>{const v=ti.value.trim();if(v)write(ref.update({title:v}))};
       const ds=deptSel();ds.value=n.dept;ds.disabled=!canWrite;ds.onchange=()=>write(ref.update({dept:ds.value}));
@@ -796,12 +888,13 @@ const timer=setTimeout(()=>{if(!db)$("status").textContent="Saved progress could
   const fail=e=>{clearTimeout(timer);$("status").textContent="Could not load saved progress"+(e&&e.code?" ("+e.code+")":"")+"."};
   db.collection("sections").onSnapshot(s=>{clearTimeout(timer);st.sec={};s.docs.forEach(d=>{const v=Number((d.data()||{}).s);st.sec[d.id]=v>=0&&v<=2?v:0});$("status").textContent=canWrite?"":"View only.";render()},fail);
   db.collection("questions").onSnapshot(s=>{st.qs=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);const p=Number(x.p);return{id:d.id,n:Number(x.n)||0,t:String(x.t||""),tab:String(x.tab||""),s:v>=0&&v<=2?v:0,p:p>=0&&p<=2?p:1,a:String(x.a||""),by:String(x.by||""),applied:!!x.applied}}).sort((a,b)=>a.n-b.n);render()},fail);
-  db.collection("tasks").onSnapshot(s=>{st.tasks=s.docs.map(d=>{const x=d.data()||{};const u=Number(x.u);return{id:d.id,t:String(x.t||""),kind:x.kind==="target"?"target":"task",dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",u:u>=0&&u<=2?u:2,due:/^\d{4}-\d{2}-\d{2}$/.test(String(x.due||""))?String(x.due):"",done:!!x.done,mid:String(x.mid||""),iid:String(x.iid||""),g:["meet","collect","close"].includes(x.g)?x.g:"",at:Number(x.at)||0}});render()},fail);
-  db.collection("notes").onSnapshot(s=>{st.notes=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",text:String(x.text||""),tid:String(x.tid||""),filed:!!x.filed,at:Number(x.at)||0}});render()},fail);
-  db.collection("ideas").onSnapshot(s=>{st.ideas=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||"")}});render()},fail);
-  db.collection("actions").onSnapshot(s=>{st.actions=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:TDEPTS.some(k=>k[0]===x.dept)?x.dept:"general",note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||""),p:[0,1,2].includes(Number(x.p))?Number(x.p):1}});render()},fail);
+  db.collection("tasks").onSnapshot(s=>{st.tasks=s.docs.map(d=>{const x=d.data()||{};const u=Number(x.u);return{id:d.id,t:String(x.t||""),kind:x.kind==="target"?"target":"task",dept:ndept(x.dept),u:u>=0&&u<=2?u:2,due:/^\d{4}-\d{2}-\d{2}$/.test(String(x.due||""))?String(x.due):"",done:!!x.done,mid:String(x.mid||""),iid:String(x.iid||""),g:["meet","collect","close"].includes(x.g)?x.g:"",at:Number(x.at)||0}});render()},fail);
+  db.collection("notes").onSnapshot(s=>{st.notes=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),dept:ndept(x.dept),text:String(x.text||""),tid:String(x.tid||""),filed:!!x.filed,at:Number(x.at)||0}});render()},fail);
+  db.collection("ideas").onSnapshot(s=>{st.ideas=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:ndept(x.dept),note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||"")}});render()},fail);
+  db.collection("actions").onSnapshot(s=>{st.actions=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:ndept(x.dept),note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||""),p:[0,1,2].includes(Number(x.p))?Number(x.p):1}});render()},fail);
   const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))?String(v):"";
-  db.collection("meetings").onSnapshot(s=>{st.meets=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),with:String(x.with||""),date:okDate(x.date),status:x.status===1?1:0,type:x.type==="review"?"review":"meeting"}});render()},fail);
+  db.collection("docs").onSnapshot(s=>{st.docs=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,t:String(x.t||""),dept:ndept(x.dept),note:String(x.note||""),url:String(x.url||""),n:Number(x.n)||0}}).filter(d=>d.t&&/^https:\/\/claude\.ai\//.test(d.url)).sort((a,b)=>a.n-b.n||a.t.localeCompare(b.t));render()},fail);
+  db.collection("meetings").onSnapshot(s=>{st.meets=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),with:String(x.with||""),date:okDate(x.date),status:x.status===1?1:0,type:x.type==="review"?"review":"meeting",prev:String(x.prev||""),closed:!!x.closed}});render()},fail);
   db.collection("agenda").onSnapshot(s=>{st.items=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,mid:String(x.mid||""),n:Number(x.n)||0,title:String(x.title||""),share:!!x.share,prep:String(x.prep||""),notes:String(x.notes||""),decision:String(x.decision||""),qid:String(x.qid||""),done:!!x.done,carried:String(x.carried||""),from:String(x.from||"")}});render()},fail);
 })();
 }
