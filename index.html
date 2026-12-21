@@ -240,6 +240,18 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 .idp{display:grid;gap:10px;padding:2px 0 16px}
 .idp textarea{font:15px/1.45 Inter;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;min-height:90px;resize:vertical;width:100%}
 .idp .fl input,.idp .fl select{width:100%}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.cl a{color:var(--green);font-weight:600;text-decoration:none}
+#cf{grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) auto}
+#rf{grid-template-columns:minmax(0,1fr) auto}
+.rqm{display:flex;flex-wrap:wrap;gap:12px}
+.rqm .fl{flex:1 1 12em}
+.rqm .fl input,.rqm .fl select{width:100%}
+.mail{display:flex;flex-wrap:wrap;gap:8px}
+a.add,a.ghost{display:inline-flex;align-items:center;text-decoration:none;padding:9px 16px;font:600 15px Inter;border-radius:6px}
+a.add{background:var(--head);color:#fff}
+a.ghost{font-weight:500;font-size:14px;color:var(--ink)}
+.mail{margin:0 0 10px}
 .sharetxt{width:100%;font:15px/1.55 Inter;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px;resize:vertical}
 .hd{padding-bottom:0}
 .nav{display:flex;gap:2px;margin-top:clamp(18px,2.6vw,30px);overflow-x:auto;scrollbar-width:none}
@@ -276,6 +288,7 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
 .track{height:8px;border-radius:4px;background:var(--panel);overflow:hidden;display:flex}
 .track i{display:block;height:100%}
 .dbar .pct{font-size:14px}
+@media(max-width:600px){#cf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#cf #cName{grid-column:1/-1}}
 @media(max-width:600px){#nf{grid-template-columns:minmax(0,1fr) auto}#nf #nTitle{grid-column:1/-1}#tdf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tdf #tdText{grid-column:1/-1}#if,#af{grid-template-columns:minmax(0,1fr) auto}#if #iNote,#af #aNote{grid-column:1/-1;grid-row:3}.idh{grid-template-columns:minmax(0,1fr) auto auto}.idh .ist{grid-column:1;grid-row:2;justify-self:start}}
 @media(max-width:820px){.home{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.irh{grid-template-columns:1.6em minmax(0,1fr) 1.2em}.irb{grid-column:2/3;grid-row:2;justify-content:flex-start}.chev{grid-column:3;grid-row:1}.irp{padding-left:6px}}
@@ -369,6 +382,13 @@ h3{font:600 15px Inter;margin:18px 0 4px;color:var(--mute)}
   <form id="if"><input class="ti" id="iText" placeholder="New idea" required maxlength="200" aria-label="Idea"><select id="iDept" aria-label="Department"></select><input id="iNote" placeholder="Short note" maxlength="1000" aria-label="Note"><button class="add" type="submit">Add</button></form>
   <div class="flt">Show <select id="fIDept" aria-label="Filter by department"></select><select id="fIS" aria-label="Filter by status"><option value="open">Not done</option><option value="">Any status</option><option value="0">Idea</option><option value="1">Planned</option><option value="2">In progress</option><option value="3">Done</option></select></div>
   <div id="ideas"></div>
+</div></section>
+
+<section class="band view" data-view="clients" hidden><div class="wrap narrow">
+  <h2>Client requests <span class="info" tabindex="0" role="note" aria-label="One card per client: who they are, the project and their number. Open a client to see what they asked for, the next step, who owns it and the status. Click a status to move it on." data-tip="One card per client: who they are, the project and their number. Open a client to see what they asked for, the next step, who owns it and the status. Click a status to move it on.">i</span></h2>
+  <form id="cf"><input id="cName" placeholder="Client name" required maxlength="120" aria-label="Client name"><input id="cProj" placeholder="Project" maxlength="160" aria-label="Project"><input id="cPhone" type="tel" placeholder="Phone" maxlength="40" aria-label="Phone"><button class="add" type="submit">Add client</button></form>
+  <input type="search" id="cFind" class="qsearch" placeholder="Search clients and requests" aria-label="Search clients and requests" style="width:100%;margin-bottom:8px">
+  <div id="clients"></div>
 </div></section>
 
 <section class="band view" data-view="meetings" hidden><div class="wrap">
@@ -574,6 +594,7 @@ function meetDetail(m){
     row.appendChild(lab("Status",seg));
     const ty=el("select");[["meeting","Meeting"],["review","Review"]].forEach(([v,n])=>{const o=el("option",null,n);o.value=v;ty.appendChild(o)});ty.value=m.type;ty.disabled=!canWrite;ty.setAttribute("aria-label","Type");ty.onchange=()=>write(ref.update({type:ty.value}));
     row.appendChild(lab("Type",ty));e.appendChild(row);
+    const em=inp("email",m.email,"Email to",v=>ref.update({email:v}));em.placeholder="name@cypex-group.com";e.appendChild(lab("Email to",em));
     const dl=el("button","ghost danger",delArm===m.id?"Confirm delete":"Delete meeting");dl.type="button";dl.disabled=!canWrite;dl.style.justifySelf="start";
     dl.onclick=()=>{if(delArm!==m.id){delArm=m.id;drawMeetings();setTimeout(()=>{if(delArm===m.id){delArm=null;drawMeetings()}},4000);return}
       delArm=null;editM=null;items.forEach(i=>write(db.doc("agenda/"+i.id).delete()));write(ref.delete())};
@@ -606,12 +627,20 @@ function meetDetail(m){
   w.appendChild(body);
   return w;
 }
+function mailBtn(t,cls,to,subj,body){const a=el("a",cls,t);a.href="mailto:"+encodeURIComponent(to||"").replace(/%40/g,"@")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);a.target="_blank";a.rel="noopener";a.title=to?"Opens an email to "+to+" in your mail app":"Opens an email in your mail app. Add the address under Edit details.";return a}
+function mailAgenda(m,items){const sh=items.filter(i=>i.share);return "Dear "+(pname(m.with).split(" ")[0]||"all")+",\n\nAgenda for "+(m.title||"our meeting")+(m.date?", "+fmtD(m.date):"")+":\n\n"+sh.map((it,i)=>(i+1)+". "+it.title).join("\n")+"\n\nBest regards,\nSami"}
+function mailDecisions(m,items){const out=[];items.filter(i=>i.share).forEach(it=>{const acts=st.tasks.filter(t=>t.iid===it.id);if(!it.decision&&!acts.length)return;let s=(out.length+1)+". "+it.title;if(it.decision)s+="\n   Decision: "+it.decision;acts.forEach(a=>{s+="\n   Action: "+a.t+" ("+dname(a.dept)+(a.due?", by "+fmt(a.due):"")+")"+(a.done?" - done":"")});out.push(s)});
+  if(!out.length)return "";return "Dear "+(pname(m.with).split(" ")[0]||"all")+",\n\nDecisions and actions from "+(m.title||"our meeting")+(m.date?", "+fmtD(m.date):"")+":\n\n"+out.join("\n\n")+"\n\nBest regards,\nSami"}
 function shareView(m,items){
   const v=el("div","share"),text=agendaText(m,items),sh=items.filter(i=>i.share).length;
   const top=el("div","mfoot");top.appendChild(el("span","md",sh+" shared · "+(items.length-sh)+" internal only. Prep notes are never included."));
   const cp=el("button","add","Copy agenda");cp.type="button";
   cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){}lastCopy={mid:m.id,text,ok};drawMeetings()};
   top.appendChild(cp);v.appendChild(top);
+  const mb=el("div","mail"),subj=(m.title||"Meeting")+(m.date?", "+fmt(m.date):"");
+  mb.appendChild(mailBtn("Email agenda","add",m.email,subj+": agenda",mailAgenda(m,items)));
+  const dt=mailDecisions(m,items);const db2=mailBtn("Email decisions and actions","ghost",m.email,subj+": decisions and actions",dt||"");if(!dt){db2.removeAttribute("href");db2.setAttribute("aria-disabled","true");db2.style.opacity=".5";db2.title="No decisions or actions on shared items yet"}mb.appendChild(db2);
+  v.appendChild(mb);
   if(lastCopy&&lastCopy.mid===m.id)v.appendChild(el("span","okmsg",lastCopy.ok?"Copied. Paste it into WhatsApp or email.":"Copy blocked here. Select the text below and copy it."));
   const t=el("textarea","sharetxt");t.value=text;t.readOnly=true;t.setAttribute("aria-label","Shared agenda text");t.rows=Math.min(18,text.split("\n").length+1);v.appendChild(t);
   return v;
@@ -724,7 +753,7 @@ function drawHome(){
     tr.appendChild(g);tr.appendChild(dr);r.appendChild(tr);r.appendChild(el("span","pct",Math.round((2*c+d)/(SECS.length*2)*100)+"%"));c4.appendChild(r)});
   h.appendChild(c4);
 }
-const VIEWS=[["overview","Overview"],["today","Today"],["readiness","Readiness"],["questions","Questions"],["tasks","Tasks"],["depts","Departments"],["notes","Notes"],["ideas","Ideas"],["meetings","Meetings"]];
+const VIEWS=[["overview","Overview"],["today","Today"],["readiness","Readiness"],["questions","Questions"],["tasks","Tasks"],["depts","Departments"],["notes","Notes"],["ideas","Ideas"],["clients","Client requests"],["meetings","Meetings"]];
 function show(v){if(!VIEWS.some(x=>x[0]===v))v="overview";document.querySelectorAll(".view").forEach(sec=>sec.hidden=sec.dataset.view!==v);$("nav").querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
 function go(v){try{if(location.hash!=="#"+v)location.hash=v}catch(e){}show(v)}
 VIEWS.forEach(([k,n])=>{const b=el("button",null,n);b.type="button";b.dataset.v=k;b.onclick=()=>go(k);$("nav").appendChild(b)});
@@ -862,7 +891,56 @@ $("notes").addEventListener("focusout",()=>setTimeout(()=>{if(pendingN&&!editing
 $("nDept").innerHTML=TDEPTS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("");$("fNS").onchange=drawNotes;
 $("nf").addEventListener("submit",async e=>{e.preventDefault();if(!db||!canWrite)return;const t=$("nTitle").value.trim();if(!t)return;$("nTitle").value="";
   try{const r=await db.collection("notes").add({title:t,dept:$("nDept").value,text:"",tid:"",filed:false,at:Date.now()});openNote=r.id;$("fNS").value="0";drawNotes();setTimeout(()=>{const ta=$("notes").querySelector(".note-ta");if(ta)ta.focus()},50)}catch(er){write(Promise.reject(er))}});
-function render(){drawHome();drawNotes();drawToday();drawIdeas();drawActions();drawMatrix();drawQs();drawTasks();drawFigs();drawMeetings()}
+st.clients=[];st.reqs=[];let openC=null,openR=null,pendC=false;const RQS=["Open","Waiting on client","In progress","Done"];
+const editingC=()=>{const a=document.activeElement;return !!a&&$("clients").contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="SELECT"||a.tagName==="INPUT")};
+function drawClients(){
+  if(editingC()){pendC=true;return}pendC=false;
+  const box=$("clients");box.textContent="";const f=$("cFind").value.trim().toLowerCase();
+  const rq=c=>st.reqs.filter(r=>r.cid===c.id);
+  const l=st.clients.filter(c=>!f||(c.name+" "+c.project+" "+c.phone+" "+rq(c).map(r=>r.t+" "+r.note+" "+r.next).join(" ")).toLowerCase().includes(f)).sort((a,b)=>{const oa=rq(a).filter(r=>r.s!==3).length,ob=rq(b).filter(r=>r.s!==3).length;return (!ob-!oa)||b.at-a.at});
+  if(!l.length){box.appendChild(el("div","empty",st.clients.length?"No clients match.":"No clients yet."));return}
+  l.forEach(c=>{const ref=db&&db.doc("clients/"+c.id),open=openC===c.id,rs=rq(c).sort((a,b)=>(a.s===3)-(b.s===3)||(b.date||"").localeCompare(a.date||"")||b.at-a.at),op=rs.filter(r=>r.s!==3).length;
+    const r=el("div","ir"+(open?" open":""));const hd=el("button","irh");hd.type="button";hd.setAttribute("aria-expanded",open);hd.style.gridTemplateColumns="minmax(0,1fr) auto 1.5em";
+    const tl=el("span");tl.appendChild(el("span","irt",c.name||"Client"));tl.appendChild(el("span","tags",[c.project,c.phone].filter(Boolean).join(" · ")||"No project or phone yet"));hd.appendChild(tl);
+    const bd=el("span","irb");bd.appendChild(op?bdg(op+" open","a"):bdg(rs.length?"All done":"No requests",rs.length?"g":""));hd.appendChild(bd);
+    hd.appendChild(el("span","chev",open?"−":"+"));hd.onclick=()=>{openC=open?null:c.id;openR=null;drawClients()};r.appendChild(hd);
+    if(open){const p=el("div","irp");p.style.paddingLeft="6px";
+      const m=el("div","rqm");
+      const nm=inp("text",c.name,"Client name",v=>v?ref.update({name:v}):Promise.resolve());m.appendChild(lab("Client",nm));
+      m.appendChild(lab("Project",inp("text",c.project,"Project",v=>ref.update({project:v}))));
+      const ph=inp("tel",c.phone,"Phone",v=>ref.update({phone:v}));const pf=lab("Phone",ph);
+      if(c.phone){const tl2=el("span","cl"),a=el("a",null,"Call");a.href="tel:"+c.phone.replace(/[^0-9+]/g,"");tl2.appendChild(a);pf.appendChild(tl2)}m.appendChild(pf);p.appendChild(m);
+      const lst=el("div");
+      if(!rs.length)lst.appendChild(el("div","empty","No requests yet."));
+      rs.forEach(q=>{const qref=db&&db.doc("requests/"+q.id),qo=openR===q.id;
+        const qr=el("div","idea"+(q.s===3?" done":"")),qh=el("div","idh");qh.style.gridTemplateColumns="minmax(0,1fr) auto auto";
+        const t=el("button","idt");t.type="button";t.setAttribute("aria-expanded",qo);t.appendChild(el("b",null,q.t));
+        const meta=[q.date?fmt(q.date):"",q.next?"Next: "+q.next:"",q.owner].filter(Boolean).join(" · ");if(meta)t.appendChild(el("span","tags",meta));
+        t.onclick=()=>{openR=qo?null:q.id;drawClients()};qh.appendChild(t);
+        const sb=el("button","ist i"+q.s,RQS[q.s]);sb.type="button";sb.disabled=!canWrite;sb.title="Click to move to the next status";sb.onclick=()=>write(qref.update({s:(q.s+1)%4}));qh.appendChild(sb);
+        const x=el("button","x"+(delArm==="r"+q.id?" arm":""),delArm==="r"+q.id?"Delete?":"×");x.type="button";x.disabled=!canWrite;x.setAttribute("aria-label","Delete request: "+q.t);
+        x.onclick=()=>{if(delArm!=="r"+q.id){delArm="r"+q.id;drawClients();setTimeout(()=>{if(delArm==="r"+q.id){delArm=null;drawClients()}},4000);return}delArm=null;write(qref.delete())};qh.appendChild(x);qr.appendChild(qh);
+        if(qo){const qp=el("div","idp");
+          qp.appendChild(lab("Request",inp("text",q.t,"Request",v=>v?qref.update({t:v}):Promise.resolve())));
+          const ta=el("textarea");ta.value=q.note;ta.maxLength=4000;ta.placeholder="What they asked, what we said";ta.disabled=!canWrite;ta.setAttribute("aria-label","Details");ta.onchange=()=>write(qref.update({note:ta.value.trim()}));qp.appendChild(lab("Details",ta));
+          const mm=el("div","rqm");mm.appendChild(lab("Next step",inp("text",q.next,"Next step",v=>qref.update({next:v}))));mm.appendChild(lab("Owner",inp("text",q.owner,"Owner",v=>qref.update({owner:v}))));mm.appendChild(lab("Date",inp("date",q.date,"Date",v=>qref.update({date:v}))));qp.appendChild(mm);
+          qr.appendChild(qp)}
+        lst.appendChild(qr)});
+      p.appendChild(lab("Requests",lst));
+      if(canWrite){const ni=el("div","newi"),nt=el("input");nt.placeholder="New request";nt.maxLength=200;nt.setAttribute("aria-label","New request");
+        const nb=el("button","add","Add request");nb.type="button";
+        const addR=async()=>{const v=nt.value.trim();if(!v)return;nt.value="";try{const rr=await db.collection("requests").add({cid:c.id,t:v,note:"",next:"",owner:"",date:today(),s:0,at:Date.now()});openR=rr.id;drawClients()}catch(e){write(Promise.reject(e))}};
+        nb.onclick=addR;nt.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addR()}};ni.appendChild(nt);ni.appendChild(nb);p.appendChild(ni)}
+      const ops=el("div","irops");ops.appendChild(el("span"));
+      const dx=el("button","linkbtn danger",delArm==="c"+c.id?"Confirm delete":"Delete client");dx.type="button";dx.disabled=!canWrite;
+      dx.onclick=()=>{if(delArm!=="c"+c.id){delArm="c"+c.id;drawClients();setTimeout(()=>{if(delArm==="c"+c.id){delArm=null;drawClients()}},4000);return}delArm=null;openC=null;rs.forEach(q=>write(db.doc("requests/"+q.id).delete()));write(ref.delete())};
+      ops.appendChild(dx);p.appendChild(ops);r.appendChild(p)}
+    box.appendChild(r)})}
+$("clients").addEventListener("focusout",()=>setTimeout(()=>{if(pendC&&!editingC())drawClients()},0));
+$("cFind").oninput=drawClients;
+$("cf").addEventListener("submit",async e=>{e.preventDefault();if(!db||!canWrite)return;const n=$("cName").value.trim();if(!n)return;
+  try{const r=await db.collection("clients").add({name:n,project:$("cProj").value.trim(),phone:$("cPhone").value.trim(),at:Date.now()});openC=r.id;["cName","cProj","cPhone"].forEach(i=>$(i).value="");drawClients()}catch(er){write(Promise.reject(er))}});
+function render(){drawClients();drawHome();drawNotes();drawToday();drawIdeas();drawActions();drawMatrix();drawQs();drawTasks();drawFigs();drawMeetings()}
 function setSec(id,v){st.sec[id]=v;render();write(db.doc("sections/"+id).set({s:v}))}
 function write(p){Promise.resolve(p).catch(e=>{$("status").textContent="That change was not saved"+(e&&e.code?" ("+e.code+")":"")+". You may only have view access.";})}
 
@@ -894,7 +972,9 @@ const timer=setTimeout(()=>{if(!db)$("status").textContent="Saved progress could
   db.collection("actions").onSnapshot(s=>{st.actions=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,t:String(x.t||""),dept:ndept(x.dept),note:String(x.note||""),s:v>=0&&v<=3?v:0,at:Number(x.at)||0,task:String(x.task||""),p:[0,1,2].includes(Number(x.p))?Number(x.p):1}});render()},fail);
   const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))?String(v):"";
   db.collection("docs").onSnapshot(s=>{st.docs=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,t:String(x.t||""),dept:ndept(x.dept),note:String(x.note||""),url:String(x.url||""),n:Number(x.n)||0}}).filter(d=>d.t&&/^https:\/\/claude\.ai\//.test(d.url)).sort((a,b)=>a.n-b.n||a.t.localeCompare(b.t));render()},fail);
-  db.collection("meetings").onSnapshot(s=>{st.meets=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),with:String(x.with||""),date:okDate(x.date),status:x.status===1?1:0,type:x.type==="review"?"review":"meeting",prev:String(x.prev||""),closed:!!x.closed}});render()},fail);
+  db.collection("meetings").onSnapshot(s=>{st.meets=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||""),with:String(x.with||""),date:okDate(x.date),status:x.status===1?1:0,type:x.type==="review"?"review":"meeting",prev:String(x.prev||""),closed:!!x.closed,email:/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(String(x.email||""))?String(x.email):""}});render()},fail);
+  db.collection("clients").onSnapshot(s=>{st.clients=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,name:String(x.name||""),project:String(x.project||""),phone:String(x.phone||""),at:Number(x.at)||0}});render()},fail);
+  db.collection("requests").onSnapshot(s=>{st.reqs=s.docs.map(d=>{const x=d.data()||{};const v=Number(x.s);return{id:d.id,cid:String(x.cid||""),t:String(x.t||""),note:String(x.note||""),next:String(x.next||""),owner:String(x.owner||""),date:okDate(x.date),s:v>=0&&v<=3?v:0,at:Number(x.at)||0}});render()},fail);
   db.collection("agenda").onSnapshot(s=>{st.items=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,mid:String(x.mid||""),n:Number(x.n)||0,title:String(x.title||""),share:!!x.share,prep:String(x.prep||""),notes:String(x.notes||""),decision:String(x.decision||""),qid:String(x.qid||""),done:!!x.done,carried:String(x.carried||""),from:String(x.from||"")}});render()},fail);
 })();
 }

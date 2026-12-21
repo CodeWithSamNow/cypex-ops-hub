@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21
+- Client requests page: clients (name, project, phone with Call link) and their requests (details, next step, owner, date, status Open / Waiting on client / In progress / Done), search.
+- Meetings, Shared copy tab: Email agenda (shared titles only) and Email decisions and actions (shared items with a decision or actions) open a prefilled email draft. Recipient set per meeting under Edit details.
+- index.html synced with the live page first (Departments grid, documents, priorities from 19 Dec were missing in the repo).
+
 ## 2026-12-07
 - Departments: actions get a priority (Now, Next, Later) shown as a badge, editable in the panel, sorted first; chips show how many are Now; "Now only" filter.
 
