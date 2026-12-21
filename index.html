@@ -628,18 +628,18 @@ function meetDetail(m){
   return w;
 }
 function mailBtn(t,cls,to,subj,body){const a=el("a",cls,t);a.href="mailto:"+encodeURIComponent(to||"").replace(/%40/g,"@")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);a.target="_blank";a.rel="noopener";a.title=to?"Opens an email to "+to+" in your mail app":"Opens an email in your mail app. Add the address under Edit details.";return a}
-function mailAgenda(m,items){const sh=items.filter(i=>i.share);return "Dear "+(pname(m.with).split(" ")[0]||"all")+",\n\nAgenda for "+(m.title||"our meeting")+(m.date?", "+fmtD(m.date):"")+":\n\n"+sh.map((it,i)=>(i+1)+". "+it.title).join("\n")+"\n\nBest regards,\nSami"}
+function mailAgenda(m,items){const sh=items.filter(i=>i.share);return "Agenda for "+(m.date?fmtD(m.date):"the meeting")+":\n\n"+sh.map((it,i)=>(i+1)+". "+it.title).join("\n")+"\n\nBest regards,\nSami"}
 function mailDecisions(m,items){const out=[];items.filter(i=>i.share).forEach(it=>{const acts=st.tasks.filter(t=>t.iid===it.id);if(!it.decision&&!acts.length)return;let s=(out.length+1)+". "+it.title;if(it.decision)s+="\n   Decision: "+it.decision;acts.forEach(a=>{s+="\n   Action: "+a.t+" ("+dname(a.dept)+(a.due?", by "+fmt(a.due):"")+")"+(a.done?" - done":"")});out.push(s)});
-  if(!out.length)return "";return "Dear "+(pname(m.with).split(" ")[0]||"all")+",\n\nDecisions and actions from "+(m.title||"our meeting")+(m.date?", "+fmtD(m.date):"")+":\n\n"+out.join("\n\n")+"\n\nBest regards,\nSami"}
+  if(!out.length)return "";return "Decisions and actions for "+(m.date?fmtD(m.date):"the meeting")+":\n\n"+out.join("\n\n")+"\n\nBest regards,\nSami"}
 function shareView(m,items){
   const v=el("div","share"),text=agendaText(m,items),sh=items.filter(i=>i.share).length;
   const top=el("div","mfoot");top.appendChild(el("span","md",sh+" shared · "+(items.length-sh)+" internal only. Prep notes are never included."));
   const cp=el("button","add","Copy agenda");cp.type="button";
   cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){}lastCopy={mid:m.id,text,ok};drawMeetings()};
   top.appendChild(cp);v.appendChild(top);
-  const mb=el("div","mail"),subj=(m.title||"Meeting")+(m.date?", "+fmt(m.date):"");
-  mb.appendChild(mailBtn("Email agenda","add",m.email,subj+": agenda",mailAgenda(m,items)));
-  const dt=mailDecisions(m,items);const db2=mailBtn("Email decisions and actions","ghost",m.email,subj+": decisions and actions",dt||"");if(!dt){db2.removeAttribute("href");db2.setAttribute("aria-disabled","true");db2.style.opacity=".5";db2.title="No decisions or actions on shared items yet"}mb.appendChild(db2);
+  const mb=el("div","mail"),dl=m.date?" "+fmt(m.date):"";
+  mb.appendChild(mailBtn("Email agenda","add",m.email,"Agenda meeting"+dl,mailAgenda(m,items)));
+  const dt=mailDecisions(m,items);const db2=mailBtn("Email decisions and actions","ghost",m.email,"Decisions and actions meeting"+dl,dt||"");if(!dt){db2.removeAttribute("href");db2.setAttribute("aria-disabled","true");db2.style.opacity=".5";db2.title="No decisions or actions on shared items yet"}mb.appendChild(db2);
   v.appendChild(mb);
   if(lastCopy&&lastCopy.mid===m.id)v.appendChild(el("span","okmsg",lastCopy.ok?"Copied. Paste it into WhatsApp or email.":"Copy blocked here. Select the text below and copy it."));
   const t=el("textarea","sharetxt");t.value=text;t.readOnly=true;t.setAttribute("aria-label","Shared agenda text");t.rows=Math.min(18,text.split("\n").length+1);v.appendChild(t);
