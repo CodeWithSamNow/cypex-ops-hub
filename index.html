@@ -628,9 +628,9 @@ function meetDetail(m){
   return w;
 }
 function mailBtn(t,cls,to,subj,body){const a=el("a",cls,t);a.href="mailto:"+encodeURIComponent(to||"").replace(/%40/g,"@")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);a.target="_blank";a.rel="noopener";a.title=to?"Opens an email to "+to+" in your mail app":"Opens an email in your mail app. Add the address under Edit details.";return a}
-function mailAgenda(m,items){const sh=items.filter(i=>i.share);return "Agenda for "+(m.date?fmtD(m.date):"the meeting")+":\n\n"+sh.map((it,i)=>(i+1)+". "+it.title).join("\n")+"\n\nBest regards,\nSami"}
+function mailAgenda(m,items){const sh=items.filter(i=>i.share);return "Agenda for "+(m.date?fmtD(m.date):"the meeting")+":\n\n"+sh.map((it,i)=>(i+1)+". "+it.title).join("\n")}
 function mailDecisions(m,items){const out=[];items.filter(i=>i.share).forEach(it=>{const acts=st.tasks.filter(t=>t.iid===it.id);if(!it.decision&&!acts.length)return;let s=(out.length+1)+". "+it.title;if(it.decision)s+="\n   Decision: "+it.decision;acts.forEach(a=>{s+="\n   Action: "+a.t+" ("+dname(a.dept)+(a.due?", by "+fmt(a.due):"")+")"+(a.done?" - done":"")});out.push(s)});
-  if(!out.length)return "";return "Decisions and actions for "+(m.date?fmtD(m.date):"the meeting")+":\n\n"+out.join("\n\n")+"\n\nBest regards,\nSami"}
+  if(!out.length)return "";return "Decisions and actions for "+(m.date?fmtD(m.date):"the meeting")+":\n\n"+out.join("\n\n")}
 function shareView(m,items){
   const v=el("div","share"),text=agendaText(m,items),sh=items.filter(i=>i.share).length;
   const top=el("div","mfoot");top.appendChild(el("span","md",sh+" shared · "+(items.length-sh)+" internal only. Prep notes are never included."));
